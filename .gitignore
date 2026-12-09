@@ -1,5 +1,6 @@
 venv
 /Sync-SSDLC/ssdlc_portal/ssdlc_project/settings.py
+!/Sync-SSDLC/ssdlc_portal/ssdlc_project/settings.py
 logs
 media
 gunicorn.log
