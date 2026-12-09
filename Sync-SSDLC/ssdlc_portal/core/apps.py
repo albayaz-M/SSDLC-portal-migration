@@ -28,6 +28,9 @@ class CoreConfig(AppConfig):
         # When --noreload is used, RUN_MAIN is never set and there is no child
         # process, so we start directly.
         import os
+        if os.environ.get('DISABLE_SCHEDULER', '').strip().lower() in {'1', 'true', 'yes'}:
+            return
+
         try:
             from core.scheduler import start_scheduler
             run_main = os.environ.get('RUN_MAIN')

@@ -1,0 +1,71 @@
+const REQUIRED_BINDINGS = [
+  "PORTAL_DJANGO_SECRET_KEY",
+  "PORTAL_DB_NAME",
+  "PORTAL_DB_USER",
+  "PORTAL_DB_PASSWORD",
+  "PORTAL_DB_HOST",
+  "PORTAL_ALLOWED_HOSTS",
+  "PORTAL_CSRF_TRUSTED_ORIGINS",
+];
+
+const OPTIONAL_BINDINGS = {
+  DEFECTDOJO_BASE_URL: "PORTAL_DEFECTDOJO_BASE_URL",
+  DEFECTDOJO_API_TOKEN: "PORTAL_DEFECTDOJO_API_TOKEN",
+  BOLDDESK_API_KEY: "PORTAL_BOLDDESK_API_KEY",
+  BOLDDESK_API_ENDPOINT: "PORTAL_BOLDDESK_API_ENDPOINT",
+  BOLDDESK_DOMAIN: "PORTAL_BOLDDESK_DOMAIN",
+  ADO_ORGANIZATION: "PORTAL_ADO_ORGANIZATION",
+  ADO_PROJECT: "PORTAL_ADO_PROJECT",
+  ADO_PAT: "PORTAL_ADO_PAT",
+  TEAMS_ENABLED: "PORTAL_TEAMS_ENABLED",
+  TEAMS_WEBHOOK_URL: "PORTAL_TEAMS_WEBHOOK_URL",
+  TEAMS_WEBHOOK_URL_RELEASE_CREATED: "PORTAL_TEAMS_WEBHOOK_URL_RELEASE_CREATED",
+  TEAMS_WEBHOOK_URL_FEATURE_CREATED: "PORTAL_TEAMS_WEBHOOK_URL_FEATURE_CREATED",
+  TEAMS_WEBHOOK_URL_FEATURE_CLOSED: "PORTAL_TEAMS_WEBHOOK_URL_FEATURE_CLOSED",
+  TEAMS_TIMEOUT_SECONDS: "PORTAL_TEAMS_TIMEOUT_SECONDS",
+  TEAMS_BASE_URL: "PORTAL_TEAMS_BASE_URL",
+  MICROSOFT_CLIENT_ID: "PORTAL_MICROSOFT_CLIENT_ID",
+  MICROSOFT_CLIENT_SECRET: "PORTAL_MICROSOFT_CLIENT_SECRET",
+  MICROSOFT_AUTHORITY: "PORTAL_MICROSOFT_AUTHORITY",
+  MICROSOFT_REDIRECT_URI: "PORTAL_MICROSOFT_REDIRECT_URI",
+};
+
+export function getMissingBindings(env) {
+  return REQUIRED_BINDINGS.filter((name) => {
+    const value = env[name];
+    return typeof value !== "string" || value.trim() === "";
+  });
+}
+
+export function getContainerEnvironment(env) {
+  const containerEnv = {
+    DEBUG: "false",
+    SECRET_KEY: env.PORTAL_DJANGO_SECRET_KEY,
+    DB_NAME: env.PORTAL_DB_NAME,
+    DB_USER: env.PORTAL_DB_USER,
+    DB_PASSWORD: env.PORTAL_DB_PASSWORD,
+    DB_HOST: env.PORTAL_DB_HOST,
+    DB_PORT: env.PORTAL_DB_PORT || "5432",
+    DB_SSLMODE: env.PORTAL_DB_SSLMODE || "require",
+    ALLOWED_HOSTS: env.PORTAL_ALLOWED_HOSTS,
+    CSRF_TRUSTED_ORIGINS: env.PORTAL_CSRF_TRUSTED_ORIGINS,
+    SECURE_SSL_REDIRECT: "true",
+    DISABLE_SCHEDULER: "true",
+  };
+
+  for (const [djangoName, workerName] of Object.entries(OPTIONAL_BINDINGS)) {
+    if (typeof env[workerName] === "string") {
+      containerEnv[djangoName] = env[workerName];
+    }
+  }
+
+  return containerEnv;
+}
+
+export function isLoopbackHost(host) {
+  const normalized = host.trim().toLowerCase();
+  return normalized === "localhost" ||
+    normalized === "::1" ||
+    normalized === "127.0.0.1" ||
+    normalized.startsWith("127.");
+}
