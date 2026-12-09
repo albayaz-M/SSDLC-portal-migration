@@ -1,0 +1,28 @@
+/* BoldDesk Admin Styling */
+.field-last_triggered_at, .field-next_run_at {
+    font-weight: bold;
+    color: #666;
+}
+
+#run-now-btn {
+    margin-left: 10px;
+}
+
+.sync-status-msg {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 4px;
+    display: none;
+}
+
+.sync-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.sync-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}

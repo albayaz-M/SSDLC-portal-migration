@@ -1,0 +1,152 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Projects - SSDLC Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'web:home' %}">Home</a></li>
+            <li class="breadcrumb-item active">Projects</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-folder"></i> Projects</h1>
+        <a href="{% url 'web:project-create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Project
+        </a>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <form method="get" class="filter-form">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" name="search" class="form-control" placeholder="Search projects..." 
+                           value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="product_type" class="form-select">
+                        <option value="">All Product Types</option>
+                        <option value="saas" {% if request.GET.product_type == 'saas' %}selected{% endif %}>SaaS</option>
+                        <option value="component" {% if request.GET.product_type == 'component' %}selected{% endif %}>Component</option>
+                        <option value="library" {% if request.GET.product_type == 'library' %}selected{% endif %}>Library</option>
+                        <option value="on_prem" {% if request.GET.product_type == 'on_prem' %}selected{% endif %}>On-Premises</option>
+                        <option value="mobile" {% if request.GET.product_type == 'mobile' %}selected{% endif %}>Mobile App</option>
+                        <option value="web" {% if request.GET.product_type == 'web' %}selected{% endif %}>Web App</option>
+                        <option value="api" {% if request.GET.product_type == 'api' %}selected{% endif %}>API</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Projects Table -->
+    {% if projects %}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Project Name</th>
+                        <th>Product Type</th>
+                        <th>Features</th>
+                        <th>Owner</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td>
+                            <div class="position-relative">
+                                <a href="{% url 'web:project-detail' project.id %}" class="stretched-link" ></a>
+                                <strong>{{ project.name }}</strong>
+                                <br>
+                                <small class="text-muted">{{ project.description|truncatewords:15 }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ project.get_product_type_display }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">{{ project.features.count }}</span>
+                        </td>
+                        <td>
+                            {% if project.owner %}
+                                {{ project.owner.get_full_name|default:project.owner.username }}
+                            {% else %}
+                                <em class="text-muted">Unassigned</em>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if project.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'web:project-update' project.id %}" class="btn btn-sm btn-warning" 
+                               data-bs-toggle="tooltip" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'web:project-delete' project.id %}" class="btn btn-sm btn-danger" 
+                               data-bs-toggle="tooltip" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% else %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <h3>No Projects Yet</h3>
+        <p class="text-muted">Get started by creating your first project</p>
+        <a href="{% url 'web:project-create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Create Project
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

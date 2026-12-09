@@ -1,0 +1,129 @@
+{% extends "base/base.html" %}
+{% load custom_filters %}
+
+{% block title %}Review Matrix - {{ project.name }} - SSDLC Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'web:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:project-detail' project.id %}">{{ project.name }}</a></li>
+            <li class="breadcrumb-item active">Review Matrix</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Review Matrix</h1>
+            <p class="text-muted">{{ project.name }} - Features vs SSDLC Phases</p>
+        </div>
+        <a href="{% url 'web:project-detail' project.id %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Project
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0 review-matrix">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 250px;">Feature</th>
+                        {% for phase in phases %}
+                        <th style="width: 180px; text-align: center;">
+                            {{ phase.name }}<br>
+                            <small class="text-muted">Phase {{ phase.order }}</small>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in matrix_data %}
+                    <tr>
+                        <td>
+                            <strong>{{ row.feature.name }}</strong><br>
+                            <small class="text-muted">
+                                <a href="{% url 'web:feature-detail' row.feature.id %}">View Feature</a>
+                            </small>
+                        </td>
+                        {% for phase in phases %}
+                        <td style="text-align: center;">
+                            {% with review=row.reviews|get_item:phase.id %}
+                                {% if review %}
+                                    <div class="review-cell">
+                                        <span class="badge" id="review-{{ review.id }}" style="font-size: 0.9rem;">
+                                            {{ review.get_status_display }}
+                                        </span>
+                                        <br>
+                                        <small class="text-muted">{{ review.team.name }}</small>
+                                        <br>
+                                        <a href="{% url 'web:review-detail' review.id %}" class="btn btn-sm btn-link mt-1">
+                                            View
+                                        </a>
+                                    </div>
+                                {% else %}
+                                    <div class="review-cell empty">
+                                        <span class="text-muted">—</span>
+                                        <br>
+                                        <a href="{% url 'web:review-create' %}" class="btn btn-sm btn-link mt-1">
+                                            + Create
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Status Legend</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <span class="badge bg-success">Approved</span> - Review approved
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-danger">Declined</span> - Review declined
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-warning">Pending</span> - Awaiting review
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-info">In Review</span> - Currently being reviewed
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .review-matrix td {
+        vertical-align: middle;
+    }
+    .review-cell {
+        padding: 0.5rem;
+    }
+    .review-cell.empty {
+        background-color: #f8f9fa;
+    }
+</style>
+
+<script>
+    document.querySelectorAll('[id^="review-"]').forEach(el => {
+        const status = el.textContent.trim().toLowerCase().replace(/ /g, '_');
+        el.className = 'badge ' + getStatusBadge(status);
+    });
+</script>
+{% endblock %}

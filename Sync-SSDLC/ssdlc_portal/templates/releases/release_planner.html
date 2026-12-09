@@ -1,0 +1,1028 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Release Planner - SSDLC Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =========================================
+       RELEASE PLANNER — VERTICAL ROW LAYOUT
+    ========================================= */
+    :root {
+        --card-radius: 12px;
+        --section-gap: 28px;
+        --accent-blue: #2563eb;
+        --accent-blue-light: #dbeafe;
+        --accent-green: #16a34a;
+        --accent-green-light: #dcfce7;
+        --accent-amber: #d97706;
+        --accent-amber-light: #fef3c7;
+        --accent-red: #dc2626;
+        --accent-red-light: #fee2e2;
+        --border-light: #e5e7eb;
+        --text-primary: #111827;
+        --text-secondary: #6b7280;
+        --text-muted: #9ca3af;
+        --bg-surface: #ffffff;
+        --bg-page: #f3f4f6;
+    }
+
+    body { background: var(--bg-page); }
+
+    .planner-container { padding: 0; }
+
+    /* ─── Page Header ─── */
+    .planner-header {
+        background: var(--bg-surface);
+        border-radius: var(--card-radius);
+        border: 1px solid var(--border-light);
+        padding: 24px 28px;
+        margin-bottom: var(--section-gap);
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .planner-header h1 {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.3px;
+    }
+
+    .planner-header p {
+        margin: 4px 0 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .summary-chip {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        background: var(--accent-blue-light);
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 10px 20px;
+        transition: all 0.2s;
+        min-width: 100px;
+    }
+
+    .summary-chip:hover { background: #bfdbfe; transform: translateY(-1px); }
+
+    .summary-chip-value {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: var(--accent-blue);
+        line-height: 1;
+    }
+
+    .summary-chip-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #1d4ed8;
+        margin-top: 4px;
+    }
+
+    /* ─── Filter Bar ─── */
+    .filter-section {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-light);
+        border-radius: var(--card-radius);
+        padding: 18px 24px;
+        margin-bottom: var(--section-gap);
+        box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        display: flex;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .filter-section .form-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 6px;
+    }
+
+    .filter-section .form-select {
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        font-size: 0.875rem;
+        min-width: 160px;
+        height: 38px;
+        color: var(--text-primary);
+    }
+
+    .filter-section .form-select:focus {
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+
+    /* ─── Release Row Card ─── */
+    .release-row {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-light);
+        border-radius: var(--card-radius);
+        margin-bottom: 20px;
+        box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+        overflow: hidden;
+        transition: box-shadow 0.25s, border-color 0.25s;
+    }
+
+    .release-row:hover {
+        box-shadow: 0 4px 18px rgba(0,0,0,0.11);
+        border-color: var(--accent-blue);
+    }
+
+    /* ── Row Header strip ── */
+    .row-header {
+        padding: 16px 24px;
+        background: linear-gradient(90deg, #1e3a5f 0%, #1e40af 100%);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .row-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .release-project-name {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0;
+    }
+
+    .release-version-badge {
+        background: rgba(255,255,255,0.18);
+        color: #e0f0ff;
+        border: 1px solid rgba(255,255,255,0.3);
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+    }
+
+    .release-date-chip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 0.82rem;
+        color: #cce5ff;
+    }
+
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        white-space: nowrap;
+    }
+
+    .status-badge.overdue  { background: var(--accent-red-light);   color: var(--accent-red); }
+    .status-badge.warning  { background: var(--accent-amber-light);  color: var(--accent-amber); }
+    .status-badge.upcoming { background: var(--accent-green-light);  color: var(--accent-green); }
+
+    /* ── Row Body: 4-column grid ── */
+    .row-body {
+        display: grid;
+        grid-template-columns: 180px 1fr 1fr 1fr;
+        gap: 0;
+        min-height: 0;
+    }
+
+    /* Dividers between columns */
+    .row-body > * + * {
+        border-left: 1px solid var(--border-light);
+    }
+
+    .row-col {
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .row-col-title {
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+    }
+
+    /* ── Feature Stats column ── */
+    .feature-stats-col {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .feat-stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        padding: 14px 10px;
+        text-decoration: none;
+        border: 1.5px solid;
+        transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .feat-stat:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+
+    .feat-stat.completed {
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        border-color: #86efac;
+    }
+
+    .feat-stat.remaining {
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        border-color: #fcd34d;
+    }
+
+    .feat-stat-number {
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .completed .feat-stat-number { color: var(--accent-green); }
+    .remaining .feat-stat-number { color: var(--accent-amber); }
+
+    .feat-stat-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-top: 5px;
+    }
+
+    .completed .feat-stat-label { color: #15803d; }
+    .remaining .feat-stat-label { color: #b45309; }
+
+    /* ── Breakdown pills ── */
+    .breakdown-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .breakdown-pill {
+        display: inline-flex;
+        align-items: center;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 5px;
+        font-size: 0.72rem;
+        overflow: hidden;
+        text-decoration: none;
+        color: #374151;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .breakdown-pill:hover {
+        border-color: var(--accent-blue);
+        color: var(--accent-blue);
+        box-shadow: 0 2px 6px rgba(37,99,235,0.12);
+    }
+
+    .pill-label {
+        padding: 3px 7px;
+        background: #f3f4f6;
+        border-right: 1px solid #e5e7eb;
+        font-weight: 600;
+        font-size: 0.72rem;
+    }
+
+    .pill-count {
+        padding: 3px 8px;
+        font-weight: 800;
+        font-size: 0.72rem;
+    }
+
+    /* Complexity nested block */
+    .complexity-block {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 10px 12px;
+    }
+
+    .complexity-block + .complexity-block { margin-top: 8px; }
+
+    .complexity-block-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 7px;
+    }
+
+    .complexity-label {
+        background: #6b7280;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-decoration: none;
+    }
+
+    .complexity-label:hover { background: #4b5563; color: white; }
+
+    .complexity-count-chip {
+        background: #e5e7eb;
+        color: #374151;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .complexity-count-chip:hover { background: #d1d5db; color: #111827; }
+
+    /* ── Engineer columns ── */
+    .eng-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .eng-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 7px;
+        padding: 7px 10px;
+        text-decoration: none;
+        transition: all 0.15s;
+        gap: 8px;
+    }
+
+    .eng-item:hover {
+        background: var(--accent-blue-light);
+        border-color: #93c5fd;
+    }
+
+    .eng-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .eng-info { flex: 1; min-width: 0; }
+
+    .eng-name {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .eng-sub {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        margin-top: 1px;
+    }
+
+    .eng-badge {
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 12px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .eng-badge.assigned {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .eng-badge.suggested {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .eng-badge.available {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+
+    .no-data-msg {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        padding: 16px 8px;
+        text-align: center;
+        background: #fafafa;
+        border: 1px dashed #e5e7eb;
+        border-radius: 8px;
+    }
+
+    /* ── Row Footer ── */
+    .row-footer {
+        padding: 12px 24px;
+        background: #fafafa;
+        border-top: 1px solid var(--border-light);
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .row-footer .btn {
+        font-size: 0.82rem;
+        padding: 7px 16px;
+        border-radius: 7px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .hover-opacity:hover { opacity: 0.8; cursor: pointer; }
+
+    /* ─── Empty State ─── */
+    .empty-state {
+        text-align: center;
+        padding: 70px 20px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-light);
+        border-radius: var(--card-radius);
+        box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .empty-state-icon { font-size: 3.5rem; color: #d1d5db; margin-bottom: 14px; }
+    .empty-state-text { font-size: 1.05rem; font-weight: 700; color: #374151; margin: 0 0 6px; }
+    .empty-state-sub  { font-size: 0.875rem; color: var(--text-muted); margin: 0; }
+
+    /* ─── Scrollable engineer lists ─── */
+    .eng-scroll {
+        max-height: 260px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #d1d5db #f3f4f6;
+        padding-right: 2px;
+    }
+
+    .eng-scroll::-webkit-scrollbar       { width: 5px; }
+    .eng-scroll::-webkit-scrollbar-track { background: #f3f4f6; border-radius: 4px; }
+    .eng-scroll::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+    .eng-scroll::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1100px) {
+        .row-body { grid-template-columns: 160px 1fr 1fr; }
+        .row-col:last-child { border-top: 1px solid var(--border-light); border-left: none; grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 768px) {
+        .row-body { grid-template-columns: 1fr; }
+        .row-body > * + * { border-left: none; border-top: 1px solid var(--border-light); }
+        .planner-header { flex-direction: column; align-items: flex-start; }
+        .filter-section { flex-direction: column; align-items: stretch; }
+    }
+
+    html[data-theme="dark"] .planner-header h1 i {
+        color: var(--accent-blue) !important;
+    }
+
+    html[data-theme="dark"] .summary-chip {
+        background: #17243a !important;
+        border-color: var(--border-light) !important;
+    }
+
+    html[data-theme="dark"] .summary-chip:hover {
+        background: #263449 !important;
+    }
+
+    html[data-theme="dark"] .summary-chip.summary-total .summary-chip-value,
+    html[data-theme="dark"] .summary-chip.summary-total .summary-chip-label {
+        color: #93c5fd !important;
+    }
+
+    html[data-theme="dark"] .summary-chip.summary-open .summary-chip-value,
+    html[data-theme="dark"] .summary-chip.summary-open .summary-chip-label {
+        color: #cbd5e1 !important;
+    }
+
+    html[data-theme="dark"] .summary-chip.summary-progress .summary-chip-value,
+    html[data-theme="dark"] .summary-chip.summary-progress .summary-chip-label {
+        color: #fcd34d !important;
+    }
+
+    html[data-theme="dark"] .summary-chip.summary-closed .summary-chip-value,
+    html[data-theme="dark"] .summary-chip.summary-closed .summary-chip-label {
+        color: #86efac !important;
+    }
+
+    html[data-theme="dark"] .release-date-chip[style] {
+        background: rgba(15, 23, 42, .72) !important;
+        border-color: rgba(148, 163, 184, .35) !important;
+        color: #dbeafe !important;
+    }
+
+    html[data-theme="dark"] .feat-stat {
+        background: #17243a !important;
+        border-color: var(--border-light) !important;
+    }
+
+    html[data-theme="dark"] .feat-stat.completed {
+        background: #123b2b !important;
+        border-color: #1f5a3e !important;
+    }
+
+    html[data-theme="dark"] .feat-stat.remaining {
+        background: #3b2a12 !important;
+        border-color: #6b4c1b !important;
+    }
+
+    html[data-theme="dark"] .feat-stat-number[style] {
+        color: #7dd3fc !important;
+    }
+
+    html[data-theme="dark"] .feat-stat-label[style] {
+        color: #bae6fd !important;
+    }
+
+    html[data-theme="dark"] .completed .feat-stat-label {
+        color: #86efac !important;
+    }
+
+    html[data-theme="dark"] .remaining .feat-stat-label {
+        color: #fcd34d !important;
+    }
+
+    html[data-theme="dark"] .breakdown-pill,
+    html[data-theme="dark"] .complexity-block,
+    html[data-theme="dark"] .eng-item,
+    html[data-theme="dark"] .no-data-msg,
+    html[data-theme="dark"] .row-footer {
+        background: #17243a;
+        border-color: var(--border-light);
+        color: var(--text-secondary);
+    }
+
+    html[data-theme="dark"] .breakdown-pill:hover,
+    html[data-theme="dark"] .eng-item:hover {
+        background: #263449;
+    }
+
+    html[data-theme="dark"] .pill-label {
+        background: #263449;
+        border-color: var(--border-light);
+        color: var(--text-primary);
+    }
+
+    html[data-theme="dark"] .complexity-count-chip {
+        background: #263449;
+        color: var(--text-primary);
+    }
+
+    html[data-theme="dark"] .complexity-count-chip:hover {
+        background: #334155;
+        color: var(--text-primary);
+    }
+
+    html[data-theme="dark"] .eng-badge.assigned {
+        background: #172f5c;
+        color: #93c5fd;
+    }
+
+    html[data-theme="dark"] .eng-badge.suggested {
+        background: #123b2b;
+        color: #86efac;
+    }
+
+    html[data-theme="dark"] .eng-badge.available {
+        background: #263449;
+        color: #cbd5e1;
+    }
+
+    html[data-theme="dark"] .eng-scroll {
+        scrollbar-color: #475569 #17243a;
+    }
+
+    html[data-theme="dark"] .eng-scroll::-webkit-scrollbar-track {
+        background: #17243a;
+    }
+
+    html[data-theme="dark"] .eng-scroll::-webkit-scrollbar-thumb {
+        background: #475569;
+    }
+
+    html[data-theme="dark"] .empty-state-text {
+        color: var(--text-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid planner-container py-4">
+
+    <!-- ═══════════════════════════════════════
+         PAGE HEADER
+    ════════════════════════════════════════ -->
+    <div class="planner-header">
+        <div>
+            <h1><i class="fas fa-rocket" style="color:#2563eb;"></i> Release Planner</h1>
+            <p>Plan releases, track progress, and allocate engineers efficiently</p>
+        </div>
+        <div class="header-right">
+            <a href="{% url 'web:release-list' %}" class="btn btn-outline-primary" style="font-size:0.85rem; padding:8px 18px; border-radius:8px; font-weight:600;">
+                <i class="fas fa-tasks"></i> Release Manager
+            </a>
+            {# Total active releases — click clears the lifecycle filter #}
+            <a href="?{% if filter_product %}product={{ filter_product }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}{% if filter_team %}&team={{ filter_team }}{% endif %}{% if filter_category %}&category={{ filter_category }}{% endif %}" class="summary-chip summary-total" style="background:#dbeafe; border-color:#93c5fd;" title="All releases matching the current filters">
+                <span class="summary-chip-value" style="color:#1d4ed8;">{{ total_releases }}</span>
+                <span class="summary-chip-label" style="color:#1d4ed8;">Total Releases</span>
+            </a>
+            {# Open releases chip #}
+            <a href="?{% if filter_product %}product={{ filter_product }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}{% if filter_team %}&team={{ filter_team }}{% endif %}{% if filter_category %}&category={{ filter_category }}{% endif %}&lifecycle=open" class="summary-chip summary-open" style="background:#f3f4f6; border-color:#d1d5db;" title="Releases in 'Open' lifecycle">
+                <span class="summary-chip-value" style="color:#4b5563;">{{ lifecycle_counts.open|default:0 }}</span>
+                <span class="summary-chip-label" style="color:#374151;"><i class="fas fa-folder-open me-1"></i>Open</span>
+            </a>
+            {# In Progress releases chip #}
+            <a href="?{% if filter_product %}product={{ filter_product }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}{% if filter_team %}&team={{ filter_team }}{% endif %}{% if filter_category %}&category={{ filter_category }}{% endif %}&lifecycle=in_progress" class="summary-chip summary-progress" style="background:#fef3c7; border-color:#fcd34d;" title="Releases in 'In Progress' lifecycle">
+                <span class="summary-chip-value" style="color:#d97706;">{{ lifecycle_counts.in_progress|default:0 }}</span>
+                <span class="summary-chip-label" style="color:#b45309;"><i class="fas fa-spinner me-1"></i>In Progress</span>
+            </a>
+            {# Closed releases chip #}
+            <a href="?{% if filter_product %}product={{ filter_product }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}{% if filter_team %}&team={{ filter_team }}{% endif %}{% if filter_category %}&category={{ filter_category }}{% endif %}&lifecycle=closed" class="summary-chip summary-closed" style="background:#dcfce7; border-color:#86efac;" title="Releases in 'Closed' lifecycle">
+                <span class="summary-chip-value" style="color:#16a34a;">{{ lifecycle_counts.closed|default:0 }}</span>
+                <span class="summary-chip-label" style="color:#15803d;"><i class="fas fa-check-circle me-1"></i>Closed</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         CATEGORY BREAKDOWN (secondary chips)
+    ════════════════════════════════════════ -->
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3" style="font-size:0.85rem;">
+        <span class="text-muted fw-bold text-uppercase" style="font-size:0.7rem; letter-spacing:0.4px;">By category:</span>
+        <a href="?{% if filter_product %}product={{ filter_product }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}{% if filter_team %}&team={{ filter_team }}{% endif %}{% if filter_lifecycle %}&lifecycle={{ filter_lifecycle }}{% endif %}&category=major" class="px-3 py-1 rounded-pill text-decoration-none border {% if filter_category == 'major' %}bg-primary text-white border-primary{% else %}bg-primary-subtle text-primary border-primary-subtle{% endif %}">
+            <i class="fas fa-star me-1"></i>Major: {{ category_counts.major|default:0 }}
+        </a>
+        <a href="?{% if filter_product %}product={{ filter_product }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}{% if filter_team %}&team={{ filter_team }}{% endif %}{% if filter_lifecycle %}&lifecycle={{ filter_lifecycle }}{% endif %}&category=minor" class="px-3 py-1 rounded-pill text-decoration-none border {% if filter_category == 'minor' %}bg-info text-white border-info{% else %}bg-info-subtle text-info border-info-subtle{% endif %}">
+            <i class="fas fa-circle me-1"></i>Minor: {{ category_counts.minor|default:0 }}
+        </a>
+        <a href="?{% if filter_product %}product={{ filter_product }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}{% if filter_team %}&team={{ filter_team }}{% endif %}{% if filter_lifecycle %}&lifecycle={{ filter_lifecycle }}{% endif %}&category=hotfix" class="px-3 py-1 rounded-pill text-decoration-none border {% if filter_category == 'hotfix' %}bg-danger text-white border-danger{% else %}bg-danger-subtle text-danger border-danger-subtle{% endif %}">
+            <i class="fas fa-bolt me-1"></i>Hotfix: {{ category_counts.hotfix|default:0 }}
+        </a>
+        <a href="?{% if filter_product %}product={{ filter_product }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}{% if filter_team %}&team={{ filter_team }}{% endif %}{% if filter_lifecycle %}&lifecycle={{ filter_lifecycle }}{% endif %}&category=internal" class="px-3 py-1 rounded-pill text-decoration-none border {% if filter_category == 'internal' %}bg-secondary text-white border-secondary{% else %}bg-secondary-subtle text-secondary border-secondary-subtle{% endif %}">
+            <i class="fas fa-building me-1"></i>Internal: {{ category_counts.internal|default:0 }}
+        </a>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         FILTER BAR
+    ════════════════════════════════════════ -->
+    <form method="GET" class="filter-section">
+        <div>
+            <label for="product" class="form-label"><i class="fas fa-folder me-1"></i>Product</label>
+            <select class="form-select" id="product" name="product">
+                <option value="">All Products</option>
+                {% for product in products %}
+                <option value="{{ product.id }}" {% if filter_product == product.id|stringformat:"s" %}selected{% endif %}>{{ product.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="status" class="form-label"><i class="far fa-calendar-alt me-1"></i>Schedule</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">Pending (upcoming + overdue)</option>
+                <option value="completed" {% if filter_status == "completed" %}selected{% endif %}>Completed Only</option>
+                <option value="all"       {% if filter_status == "all"       %}selected{% endif %}>All Releases</option>
+                <option value="overdue"   {% if filter_status == "overdue"   %}selected{% endif %}>Overdue</option>
+            </select>
+        </div>
+        <div>
+            <label for="category" class="form-label"><i class="fas fa-tag me-1"></i>Category</label>
+            <select class="form-select" id="category" name="category">
+                <option value="">All Categories</option>
+                {% for value, label in category_choices %}
+                <option value="{{ value }}" {% if filter_category == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="lifecycle" class="form-label"><i class="fas fa-circle-notch me-1"></i>Lifecycle</label>
+            <select class="form-select" id="lifecycle" name="lifecycle">
+                <option value="">All Lifecycles</option>
+                {% for value, label in lifecycle_choices %}
+                <option value="{{ value }}" {% if filter_lifecycle == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="team" class="form-label"><i class="fas fa-users me-1"></i>Team</label>
+            <select class="form-select" id="team" name="team">
+                <option value="all">All Teams</option>
+                {% for team in teams %}
+                <option value="{{ team.id }}" {% if filter_team == team.id|stringformat:"s" %}selected{% endif %}>{{ team.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary" style="height:38px; padding:0 20px; border-radius:8px; font-weight:600; font-size:0.85rem;">
+                <i class="fas fa-search me-1"></i> Apply Filters
+            </button>
+        </div>
+    </form>
+
+    <!-- ═══════════════════════════════════════
+         EMPTY STATE
+    ════════════════════════════════════════ -->
+    {% if not release_data %}
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+        <p class="empty-state-text">No releases with pending features</p>
+        <p class="empty-state-sub">
+            {% if filter_product or filter_status or filter_team or filter_category or filter_lifecycle %}
+                All releases matching your filters have been completed or have no remaining features.
+            {% else %}
+                All upcoming releases have been completed — great work!
+            {% endif %}
+        </p>
+    </div>
+    {% else %}
+
+    <!-- ═══════════════════════════════════════
+         RELEASE ROWS
+    ════════════════════════════════════════ -->
+    {% for release_info in release_data %}
+    <div class="release-row">
+
+        <!-- ── Header Strip ── -->
+        <div class="row-header">
+            <div class="row-header-left">
+                <p class="release-project-name">
+                    <i class="fas fa-cubes me-1" style="opacity:0.7;"></i>
+                    {{ release_info.project.name }}
+                </p>
+                <span class="release-version-badge">{{ release_info.release.version }}</span>
+                {% if release_info.release.version_normalized and release_info.release.version_normalized|lower != release_info.release.version|lower %}
+                    <span class="release-date-chip" title="Normalized version used for matching (V16.1, 16.1, v16.1 are all treated as the same release)">
+                        <i class="fas fa-link"></i> {{ release_info.release.version_normalized }}
+                    </span>
+                {% endif %}
+                {% if release_info.category == 'major' %}
+                    <span class="release-date-chip" style="background:#dbeafe; color:#1d4ed8; border-color:#93c5fd;">
+                        <i class="fas fa-star"></i> Major
+                    </span>
+                {% elif release_info.category == 'minor' %}
+                    <span class="release-date-chip" style="background:#e0f2fe; color:#075985; border-color:#7dd3fc;">
+                        <i class="fas fa-circle"></i> Minor
+                    </span>
+                {% elif release_info.category == 'hotfix' %}
+                    <span class="release-date-chip" style="background:#fee2e2; color:#b91c1c; border-color:#fca5a5;">
+                        <i class="fas fa-bolt"></i> Hotfix
+                    </span>
+                {% elif release_info.category == 'internal' %}
+                    <span class="release-date-chip" style="background:#f3f4f6; color:#374151; border-color:#d1d5db;">
+                        <i class="fas fa-building"></i> Internal
+                    </span>
+                {% endif %}
+                {% if release_info.lifecycle == 'closed' %}
+                    <span class="release-date-chip" style="background:#dcfce7; color:#15803d; border-color:#86efac;">
+                        <i class="fas fa-check-circle"></i> Closed
+                        {% if release_info.lifecycle_confirmed_closed %}<i class="fas fa-lock ms-1"></i>{% endif %}
+                    </span>
+                {% elif release_info.lifecycle == 'in_progress' %}
+                    <span class="release-date-chip" style="background:#fef3c7; color:#b45309; border-color:#fcd34d;">
+                        <i class="fas fa-spinner"></i> In Progress
+                    </span>
+                {% elif release_info.lifecycle == 'open' %}
+                    <span class="release-date-chip" style="background:#f9fafb; color:#6b7280; border-color:#e5e7eb;">
+                        <i class="fas fa-folder-open"></i> Open
+                    </span>
+                {% endif %}
+                <span class="release-date-chip">
+                    <i class="far fa-calendar-alt"></i> {{ release_info.formatted_date }}
+                </span>
+            </div>
+            <span class="status-badge {% if release_info.status_badge == 'danger' %}overdue{% elif release_info.status_badge == 'warning' %}warning{% else %}upcoming{% endif %}">
+                {% if release_info.status_badge == 'danger' %}<i class="fas fa-exclamation-circle me-1"></i>
+                {% elif release_info.status_badge == 'warning' %}<i class="fas fa-clock me-1"></i>
+                {% else %}<i class="fas fa-check-circle me-1"></i>{% endif %}
+                {{ release_info.status_text }}
+            </span>
+        </div>
+
+        <!-- ── 4-Column Body ── -->
+        <div class="row-body">
+
+            <!-- COL 1: Feature Counts -->
+            <div class="row-col feature-stats-col">
+                <div class="row-col-title"><i class="fas fa-layer-group"></i> Features</div>
+                <div class="feat-stat" style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-color: #7dd3fc; margin-bottom: 2px; padding: 10px 10px;">
+                    <span class="feat-stat-number" style="color: #0369a1; font-size: 1.8rem;">{{ release_info.total_features }}</span>
+                    <span class="feat-stat-label" style="color: #0c4a6e;">Total</span>
+                </div>
+                <a href="{% url 'web:feature-list' %}?release={{ release_info.release.id }}&status=approved,released{% if filter_team %}&team={{ filter_team }}{% endif %}" class="feat-stat completed" style="padding: 10px 10px;">
+                    <span class="feat-stat-number" style="font-size: 1.8rem;">{{ release_info.completed_features }}</span>
+                    <span class="feat-stat-label">Completed</span>
+                </a>
+                <a href="{% url 'web:feature-list' %}?release={{ release_info.release.id }}&status_exclude=approved,released{% if filter_team %}&team={{ filter_team }}{% endif %}" class="feat-stat remaining" style="padding: 10px 10px;">
+                    <span class="feat-stat-number" style="font-size: 1.8rem;">{{ release_info.remaining_features }}</span>
+                    <span class="feat-stat-label">Remaining</span>
+                </a>
+            </div>
+
+            <!-- COL 2: Status + Complexity Breakdown -->
+            <div class="row-col">
+                <div class="row-col-title"><i class="fas fa-chart-bar"></i> Status Breakdown</div>
+                <div class="breakdown-group">
+                    {% for item in release_info.status_breakdown %}
+                    <a href="{% url 'web:feature-list' %}?release={{ release_info.release.id }}&status={{ item.status }}{% if filter_team %}&team={{ filter_team }}{% endif %}" class="breakdown-pill">
+                        <span class="pill-label">{{ item.status|title }}</span>
+                        <span class="pill-count">{{ item.count }}</span>
+                    </a>
+                    {% empty %}
+                    <span style="font-size:0.78rem; color:var(--text-muted);">No pending features</span>
+                    {% endfor %}
+                </div>
+
+                <div class="row-col-title mt-2"><i class="fas fa-sliders-h"></i> Complexity</div>
+                {% for item in release_info.complexity_breakdown %}
+                <div class="complexity-block">
+                    <div class="complexity-block-header">
+                        <a href="{% url 'web:feature-list' %}?release={{ release_info.release.id }}&complexity={{ item.complexity }}{% if filter_team %}&team={{ filter_team }}{% endif %}" class="complexity-label">{{ item.complexity|title }}</a>
+                        <a href="{% url 'web:feature-list' %}?release={{ release_info.release.id }}&complexity={{ item.complexity }}{% if filter_team %}&team={{ filter_team }}{% endif %}" class="complexity-count-chip">{{ item.count }} features</a>
+                    </div>
+                    <div class="breakdown-group">
+                        {% for s_item in item.statuses %}
+                        <a href="{% url 'web:feature-list' %}?release={{ release_info.release.id }}&complexity={{ item.complexity }}&status={{ s_item.status }}{% if filter_team %}&team={{ filter_team }}{% endif %}" class="breakdown-pill">
+                            <span class="pill-label">{{ s_item.status|title }}</span>
+                            <span class="pill-count">{{ s_item.count }}</span>
+                        </a>
+                        {% empty %}
+                        <span style="font-size:0.72rem; color:var(--text-muted);">—</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="no-data-msg"><i class="fas fa-info-circle"></i> No complexity data</div>
+                {% endfor %}
+            </div>
+
+            <!-- COL 3: Assigned Engineers -->
+            <div class="row-col">
+                <div class="row-col-title"><i class="fas fa-user-check"></i> Assigned Engineers</div>
+                {% if release_info.engineers_on_release %}
+                <div class="eng-list eng-scroll">
+                    {% for eng in release_info.engineers_on_release %}
+                    {% if eng.assigned_to %}
+                    <a href="{% url 'web:engineer-detail' eng.assigned_to %}" class="eng-item">
+                        <div class="eng-avatar">{{ eng.assigned_to__first_name|default:eng.assigned_to__username|slice:":1"|upper }}</div>
+                        <div class="eng-info">
+                            <div class="eng-name">{{ eng.assigned_to__first_name|default:eng.assigned_to__username }}</div>
+                            <div class="eng-sub">{{ eng.count }} review{{ eng.count|pluralize }}</div>
+                        </div>
+                        <span class="eng-badge assigned">{{ eng.count }}</span>
+                    </a>
+                    {% else %}
+                    <div class="eng-item">
+                        <div class="eng-avatar">?</div>
+                        <div class="eng-info">
+                            <div class="eng-name">Unknown</div>
+                            <div class="eng-sub">{{ eng.count }} review{{ eng.count|pluralize }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="no-data-msg">
+                    <i class="fas fa-user-slash" style="font-size:1.5rem;"></i>
+                    No engineers assigned yet
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- COL 4: Available / Suggested Engineers -->
+            <div class="row-col">
+                <div class="row-col-title">
+                    <i class="fas fa-users"></i> Available Engineers
+                    {% if release_info.suggested_engineers %}
+                    <a href="{% url 'web:engineers-list' %}" style="margin-left:auto; font-size:0.7rem; font-weight:700; color:var(--accent-blue); text-decoration:none; text-transform:none; letter-spacing:0;">
+                        {{ release_info.suggested_engineers|length }} total →
+                    </a>
+                    {% endif %}
+                </div>
+                {% if release_info.suggested_engineers %}
+                <div class="eng-list eng-scroll">
+                    {% for eng in release_info.suggested_engineers %}
+                    {% if eng.id %}
+                    <a href="{% url 'web:engineer-detail' eng.id %}" class="eng-item">
+                        <div class="eng-avatar" style="background: linear-gradient(135deg, {% if eng.is_suggestion %}#16a34a, #15803d{% else %}#6b7280, #4b5563{% endif %});">
+                            {{ eng.name|slice:":1"|upper }}
+                        </div>
+                        <div class="eng-info">
+                            <div class="eng-name">{{ eng.name }}</div>
+                            <div class="eng-sub">
+                                Load: {{ eng.current_load }}
+                                {% if eng.load_on_this_release > 0 %} · Here: {{ eng.load_on_this_release }}{% endif %}
+                            </div>
+                        </div>
+                        {% if eng.is_suggestion %}
+                        <span class="eng-badge suggested"><i class="fas fa-star" style="font-size:0.6rem;"></i> Pick</span>
+                        {% else %}
+                        <span class="eng-badge available">{{ eng.current_load }}</span>
+                        {% endif %}
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="no-data-msg">
+                    <i class="fas fa-users-slash" style="font-size:1.5rem;"></i>
+                    No engineers available
+                </div>
+                {% endif %}
+            </div>
+
+        </div><!-- /row-body -->
+
+        <!-- ── Row Footer Actions ── -->
+        <div class="row-footer">
+            <a href="{% url 'web:release-update' release_info.release.id %}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-edit"></i> Edit Release
+            </a>
+            <a href="{% url 'web:feature-list' %}?release={{ release_info.release.id }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-tasks"></i> View &amp; Assign Features
+            </a>
+        </div>
+
+    </div><!-- /release-row -->
+    {% endfor %}
+
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-submit filters on select change for faster UX
+    document.querySelectorAll('.filter-section select').forEach(function(sel) {
+        sel.addEventListener('change', function() {
+            this.closest('form').submit();
+        });
+    });
+});
+</script>
+{% endblock %}

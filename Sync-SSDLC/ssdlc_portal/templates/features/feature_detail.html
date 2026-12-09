@@ -1,0 +1,662 @@
+{% extends "base/base.html" %}
+{% load custom_filters %}
+
+{% block title %}{{ feature.name }} - SSDLC Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'web:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:feature-list' %}">Features</a></li>
+            <li class="breadcrumb-item active">{{ feature.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4 align-items-start">
+        <div class="col-md-7">
+            <h1 class="mb-2">{{ feature.name }}</h1>
+            <div class="feature-meta-frame">
+                <a href="{% url 'web:project-detail' feature.project.id %}"
+                   class="feature-meta-pill meta-project"
+                   title="Open project details">
+                    <i class="fas fa-folder-open"></i>{{ feature.project.name }}
+                </a>
+                <span class="feature-meta-pill meta-created"
+                      title="{{ feature.created_at|date:'M d, Y H:i' }}"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      data-bs-original-title="{{ feature.created_at|date:'M d, Y H:i' }}">
+                    <i class="fas fa-clock"></i>Created {{ feature.created_at|timesince }} ago
+                </span>
+                <span class="feature-meta-pill meta-updated"
+                      title="{{ feature.updated_at|date:'M d, Y H:i' }}"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      data-bs-original-title="{{ feature.updated_at|date:'M d, Y H:i' }}">
+                    <i class="fas fa-sync-alt"></i>Updated {{ feature.updated_at|timesince }} ago
+                </span>
+            </div>
+        </div>
+        <div class="col-md-5 d-flex flex-wrap justify-content-end align-items-center gap-2 mt-3 mt-md-0">
+            <a href="{% url 'web:review-create' %}?feature_id={{ feature.id }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> New Review
+            </a>
+            <a href="{% url 'web:scanreport-create' feature.id %}" class="btn btn-success btn-sm">
+                <i class="fas fa-plus"></i> Create New Scan
+            </a>
+            <a href="{% url 'web:feature-update' feature.id %}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{% url 'web:feature-delete' feature.id %}" class="btn btn-danger btn-sm">
+                <i class="fas fa-trash"></i> Delete
+            </a>
+        </div>
+    </div>
+
+    <!-- Feature Details -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Feature Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Description</label>
+                        <div class="border rounded p-3 bg-light">
+                            {{ feature.description|safe }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Release Version</label>
+                            <p>
+                                {% if feature.release %}
+                                    <span class="badge bg-light text-dark border">{{ feature.release.version }}</span>
+                                {% else %}
+                                    <span class="text-muted">No release assigned</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Release Date (Actual/Planned)</label>
+                            <p>
+                                {% if feature.release.planned_release_date %}
+                                    {{ feature.release.planned_release_date|date:"M d, Y" }}
+                                {% else %}
+                                    <span class="text-muted">No date set</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Planned Start Date</label>
+                            <p>{{ feature.planned_start_date|date:"M d, Y H:i" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Planned Release Date</label>
+                            <p>{{ feature.planned_release_date|date:"M d, Y H:i" }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Feature Type</label>
+                            <p>
+                                <span class="badge bg-secondary">{{ feature.get_feature_type_display }}</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Complexity</label>
+                            <p>
+                                <span class="badge" id="feature-complexity">{{ feature.complexity }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Severity</label>
+                            <p>
+                                <span class="badge" id="feature-severity">{{ feature.get_severity_display }}</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Status</label>
+                            <p>
+                                <span class="badge" id="feature-status">{{ feature.get_status_display }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Active</label>
+                            <p>
+                                <span class="badge {% if feature.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {% if feature.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted d-block">Released</label>
+                            <p>
+                                <span class="badge {% if feature.is_released %}bg-success text-white{% else %}bg-secondary text-white{% endif %}">
+                                    {% if feature.is_released %}Yes{% else %}No{% endif %}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">NOC feature</label>
+                            <p>
+                                <span class="badge {% if feature.is_noc_feature %}bg-info{% else %}bg-secondary{% endif %}">
+                                    {% if feature.is_noc_feature %}Yes{% else %}No{% endif %}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Noc Document</label>
+                            <p>
+                                {% if feature.NocDoc_url %}
+                                    <a href="{{ feature.NocDoc_url }}" target="_blank">NOC Document link</a>
+                                {% else %}
+                                    <span class="text-muted">No Document link Available</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- NEW: BoldDesk custom field mirrors -->
+                    <!--
+                        The BoldDesk Details block is ALWAYS shown on the
+                        feature detail page so reviewers can see the
+                        labels for Release Type, Application Type and Type
+                        of Change even on features that were created
+                        manually (without a BoldDesk sync). The fields
+                        themselves render "Not specified" when empty.
+                    -->
+                    <hr class="my-3">
+                    <h6 class="text-muted mb-3">
+                        <i class="fas fa-ticket-alt me-1"></i>BoldDesk Details
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">Release Type</label>
+                            <p>
+                                {% if feature.release_type %}
+                                    <span class="badge bg-primary text-white">{{ feature.get_release_type_display }}</span>
+                                {% else %}
+                                    <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">Application Type</label>
+                            <p>
+                                {% if feature.app_type %}
+                                    <span class="badge bg-info text-white">{{ feature.get_app_type_display }}</span>
+                                {% else %}
+                                    <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">Type of Change</label>
+                            <p>
+                                {% if feature.type_of_change %}
+                                    {% for code in feature.type_of_change|split:"," %}
+                                        {% if code|strip %}
+                                            <span class="badge bg-secondary text-white me-1 mb-1">{{ code|strip|display_type_of_change }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Reviews</span>
+                        <span class="badge bg-info">{{ reviews.count }}</span>
+                    </div>
+                    {% if grand_total_time_spent >= 0 %}
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Total Time</span>
+                        <span class="badge bg-primary text-white" id="grand-total-time-spent" data-value="{{ grand_total_time_spent }}">
+                            <i class="fas fa-clock"></i> {{ grand_total_time_spent|format_time }}
+                        </span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Project</span>
+                        <a href="{% url 'web:project-detail' feature.project.id %}">{{ feature.project.name|truncatewords:5 }}</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Tickets</h5>
+                </div>
+                <div class="card-body">
+                    
+                    {% if Tickets %}
+                    <ul class="list-group">
+                        {% for t in Tickets %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>{{ t.name }}</span>
+                            <a href="{{ t.url }}" target="_blank" rel="noopener">
+                            Open
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="text-muted">No tickets/links added</div>
+                    {% endif %}
+
+                </div>
+                <!-- <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Reviews</span>
+                        <span class="badge bg-info">{{ reviews.count }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Project</span>
+                        <a href="{% url 'web:project-detail' feature.project.id %}">{{ feature.project.name|truncatewords:5 }}</a>
+                    </div>
+                    <hr>
+                    <div class="text-muted small">
+                        <p><strong>Created:</strong> {{ feature.created_at|date:"M d, Y" }}</p>
+                        <p><strong>Updated:</strong> {{ feature.updated_at|date:"M d, Y" }}</p>
+                    </div>
+                </div> -->
+            </div>
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-shield-alt me-1"></i> Scan Reports
+                        {% if scan_reports_count > 0 %}<span class="badge bg-info ms-1">{{ scan_reports_count }}</span>{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if scan_reports_count > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Scan Date</th>
+                                    <th>Findings</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sr in scan_reports %}
+                                <tr>
+                                    <td>{{ sr.name }}</td>
+                                    <td>{{ sr.scan_date|date:"M d, Y" }}</td>
+                                    <td><span class="badge bg-info">{{ sr.findings_count }}</span></td>
+                                    <td><span class="badge scanreport-status" data-status="{{ sr.status }}">{{ sr.get_status_display }}</span></td>
+                                    <td class="text-end">
+                                        <a href="{% url 'web:scanreport-detail' sr.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-end mt-2">
+                        <a href="{% url 'web:scanreport-list' feature.id %}" class="btn btn-link btn-sm">
+                            View all scan reports <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No scan reports for this feature yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!--
+                Feature-level threat & findings aggregate.
+
+                Each (feature, team, phase) review records its own manual
+                threats/findings numbers (Design → Suspected, all phases
+                except Deployment/Maintenance → Tested/Findings/Severity).
+                This card sums those per-review values into a single
+                feature-level KPI so reviewers can see the totals without
+                having to add up individual review rows themselves.
+            -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bug me-1"></i> Findings Summary
+                    </h5>
+                    <span class="badge bg-secondary" title="Aggregated from all of this feature's reviews">
+                        All phases
+                    </span>
+                </div>
+                <div class="card-body">
+                    {% with agg=feature_findings_aggregate %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Suspected Threats</span>
+                        <span class="badge bg-primary text-white">{{ agg.suspected }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tested Threats</span>
+                        <span class="badge bg-info text-white">{{ agg.tested }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Total Findings</span>
+                        <span class="badge bg-dark text-white">{{ agg.findings }}</span>
+                    </div>
+                    <hr class="my-2">
+                    <label class="form-label small text-muted text-uppercase mb-2">Severity Breakdown</label>
+                    <div class="d-flex flex-wrap gap-2 mb-1">
+                        <span class="badge bg-dark text-white" title="Critical">Crit: {{ agg.critical }}</span>
+                        <span class="badge bg-danger text-white" title="High">High: {{ agg.high }}</span>
+                        <span class="badge bg-warning text-white" title="Medium" style="background-color:#ffc107!important;">Med: {{ agg.medium }}</span>
+                        <span class="badge bg-success text-white" title="Low">Low: {{ agg.low }}</span>
+                        <span class="badge bg-info text-white" title="Info">Info: {{ agg.info }}</span>
+                    </div>
+                    {% if agg.tested > 0 %}
+                    <small class="text-muted d-block mt-2">
+                        <i class="fas fa-percentage me-1"></i> Findings / Tested = {{ agg.findings_to_tested_ratio }}%
+                    </small>
+                    {% endif %}
+                    {% if agg.findings == 0 and agg.tested == 0 and agg.suspected == 0 %}
+                    <small class="text-muted d-block mt-2">
+                        No threats or findings have been recorded on this feature yet.
+                        Per-phase metrics are captured in each review (Requirement,
+                        Design, Development, DFD, Testing, Red Teaming).
+                    </small>
+                    {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    {% for group in team_reviews %}
+    <div class="card">
+        
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title mb-0">
+                    {{ group.team.name }}
+                    {% if group.completed %}
+                        <i class="fas fa-check-circle text-success ms-2" title="All phases completed"></i>
+                    {% endif %}
+                    {% if group.total_time_spent >= 0 %}
+                        <span class="badge bg-primary text-white ms-2" title="Total time spent on team reviews">
+                            <i class="fas fa-clock"></i> {{ group.total_time_spent|format_time }}
+                        </span>
+                    {% endif %}
+                </h5>
+            </div>
+        </div>
+        {% if group.reviews %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Phase</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                        <th>Total Time</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for review in group.reviews %}
+                    <tr>
+                        <td>{{ review.sdlc_phase.name }}</td>
+                        <td>
+                            <div data-ado-url="{{ review.ado_url }}" data-review-id="{{ review.id }}">
+                                <span class="badge" id="review-status-{{ review.id }}">
+                                {{ review.get_status_display }}
+                                </span>     
+                                {% if review.status == "approved" or review.status == "closed" %}
+                                    <i class="fas fa-check-circle text-success ms-1"></i>
+                                {% elif review.status == "declined" %}
+                                    <i class="fas fa-times-circle text-danger ms-1"></i>
+                                {% else %}
+                                    <i class="fas fa-clock text-warning ms-1"></i>
+                                {% endif %}
+                            </div>
+                            
+                        </td>
+                        <td>
+                            {% if review.assigned_to %}
+                                {{ review.assigned_to.get_full_name|default:review.assigned_to.username }}
+                            {% else %}
+                                <span class="text-muted">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if review.total_time_spent >= 0 %}
+                                <span class="badge bg-info" id="review-total-time-{{ review.id }}">{{ review.total_time_spent|format_time }}</span>
+                            {% else %}
+                                <span class="text-muted" id="review-total-time-{{ review.id }}">0.0 hrs</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ review.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                {% if review.ado_url %}
+                                <a href="{{ review.ado_url }}" target="_blank" rel="noopener" class="btn btn-outline-info" title="Open ADO Work Item">
+                                    {% if "dev.azure.com" in review.ado_url or "visualstudio.com" in review.ado_url %}
+                                        <i class="fab fa-microsoft"></i>
+                                    {% else %}
+                                        <i class="fab fa-windows"></i>
+                                    {% endif %}
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'web:review-detail' review.id %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'web:review-update' review.id %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="card-body text-center py-5">
+            <p class="text-muted">No reviews yet. Start by creating a new review.</p>
+            <a href="{% url 'web:review-create' %}?feature_id={{ feature.id }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Review
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- Feature History -->
+    <div class="card mt-4 mb-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-history me-2"></i>Feature History
+            </h5>
+            <span class="badge bg-light text-primary">{{ feature.history.count }} Changes</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th class="ps-3">Date</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Status/Changes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for history in feature.history.all %}
+                        <tr>
+                            <td class="ps-3 text-nowrap">
+                                <small class="text-muted">{{ history.history_date|date:"M d, Y H:i" }}</small>
+                            </td>
+                            <td>
+                                {% if history.history_user %}
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold">{{ history.history_user.get_full_name|default:history.history_user.username }}</span>
+                                        <small class="text-muted" style="font-size: 0.75rem;">{{ history.history_user.email }}</small>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted italic">System</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if history.history_type == '+' %}
+                                    <span class="badge bg-success-subtle text-success">Created</span>
+                                {% elif history.history_type == '~' %}
+                                    <span class="badge bg-primary-subtle text-primary">Updated</span>
+                                {% elif history.history_type == '-' %}
+                                    <span class="badge bg-danger-subtle text-danger">Deleted</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge {% if history.status == 'approved' or history.status == 'released' %}bg-success{% elif history.status == 'on hold' %}bg-warning{% elif history.status == 'draft' %}bg-secondary{% else %}bg-primary{% endif %} me-2">
+                                        {{ history.get_status_display }}
+                                    </span>
+                                    
+                                    {% if history.prev_record %}
+                                        <small class="text-muted d-none d-md-inline">
+                                            {% if history.status != history.prev_record.status %}
+                                                <i class="fas fa-exchange-alt me-1"></i> {{ history.prev_record.get_status_display }} &rarr; {{ history.get_status_display }}
+                                            {% elif history.name != history.prev_record.name %}
+                                                <i class="fas fa-signature me-1"></i> Name: {{ history.name|truncatechars:20 }}
+                                            {% elif history.complexity != history.prev_record.complexity %}
+                                                <i class="fas fa-layer-group me-1"></i> Complexity changed
+                                            {% elif history.severity != history.prev_record.severity %}
+                                                <i class="fas fa-exclamation-triangle me-1"></i> Severity changed
+                                            {% elif history.is_active != history.prev_record.is_active %}
+                                                <i class="fas fa-toggle-on me-1"></i> Active toggled
+                                            {% else %}
+                                                <i class="fas fa-edit me-1"></i> Metadata updated
+                                            {% endif %}
+                                        </small>
+                                    {% else %}
+                                        <small class="text-success fw-bold"><i class="fas fa-star me-1"></i> Initial Version</small>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No history found for this feature.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const statusMap = {
+        'pending': 'bg-warning text-dark',
+        'in_review': 'bg-info text-white',
+        'approved': 'bg-success text-white',
+        'declined': 'bg-danger text-white',
+        'in_progress': 'bg-primary text-white',
+        'open': 'bg-secondary text-white',
+        'started': 'bg-primary text-white',
+        'closed': 'bg-dark text-white'
+    };
+
+    function getStatusBadge(status) {
+        status = status.toLowerCase().replace(/ /g, '_');
+        return statusMap[status] || 'bg-secondary text-white';
+    }
+    
+    // Initial style for feature status
+    const statusEl = document.getElementById('feature-status');
+    if (statusEl) {
+        const rawStatus = statusEl.textContent.trim().toLowerCase().replace(/ /g, '_');
+        statusEl.className = 'badge ' + getStatusBadge(rawStatus);
+    }
+    
+    // Style complexity badge
+    const complexityEl = document.getElementById('feature-complexity');
+    if (complexityEl) {
+        const complexity = complexityEl.textContent.trim().toLowerCase();
+        
+        let complexityClass = 'badge ';
+        if (complexity.includes('micro')) complexityClass += 'bg-info-subtle text-info border border-info';
+        else if (complexity.includes('mini')) complexityClass += 'bg-info text-white';
+        else if (complexity.includes('medium')) complexityClass += 'bg-primary text-white';
+        else if (complexity.includes('large')) complexityClass += 'bg-warning text-dark';
+        else if (complexity.includes('big')) complexityClass += 'bg-danger text-white';
+        else if (complexity.includes('giant')) complexityClass += 'bg-dark text-white';
+        else complexityClass += 'bg-secondary text-white';
+        complexityEl.className = complexityClass;
+    }
+    
+    // Style severity badge
+    const severityEl = document.getElementById('feature-severity');
+    if (severityEl) {
+        const severity = severityEl.textContent.trim().toLowerCase();
+        let severityClass = 'badge ';
+        switch(severity) {
+            case 'critical':
+                severityClass += 'bg-danger text-white';
+                break;
+            case 'high':
+                severityClass += 'bg-warning text-dark';
+                break;
+            case 'medium':
+                severityClass += 'bg-primary text-white';
+                break;
+            case 'low':
+                severityClass += 'bg-success text-white';
+                break;
+            case 'info':
+                severityClass += 'bg-info text-white';
+                break;
+            default:
+                severityClass += 'bg-secondary text-white';
+        }
+        severityEl.className = severityClass;
+    }
+    
+    document.querySelectorAll('[id^="review-status-"]').forEach(el => {
+        const status = el.textContent.trim().toLowerCase().replace(/ /g, '_');
+        el.className = 'badge ' + getStatusBadge(status);
+    });
+
+    // Scan report status badge coloring
+    document.querySelectorAll('.scanreport-status').forEach(el => {
+        const s = el.getAttribute('data-status');
+        const map = {
+            'open': 'bg-secondary text-white',
+            'in_review': 'bg-info text-white',
+            'resolved': 'bg-success text-white',
+            'archived': 'bg-dark text-white'
+        };
+        el.className = 'badge scanreport-status ' + (map[s] || 'bg-secondary text-white');
+    });
+</script>
+{% endblock %}

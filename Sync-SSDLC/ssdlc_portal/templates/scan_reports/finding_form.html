@@ -1,0 +1,805 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load static_version %}
+
+{% block title %}{% if form.instance.pk %}Edit Finding{% else %}New Finding{% endif %} - SSDLC Portal{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/scan_reports.css' %}{% static_version 'css/scan_reports.css' %}">
+<!-- Tom Select: lightweight searchable dropdown for the Vulnerability Type field -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid finding-edit-page py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'web:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:feature-list' %}">Features</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:feature-detail' feature.id %}">{{ feature.name }}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:scanreport-list' feature.id %}">Scan Reports</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:scanreport-detail' scan_report.id %}">{{ scan_report.name }}</a></li>
+            <li class="breadcrumb-item active">{% if form.instance.pk %}Edit Finding{% else %}New Finding{% endif %}</li>
+        </ol>
+    </nav>
+
+    <h1>{% if form.instance.pk %}Edit Finding{% else %}New Finding for {{ scan_report.name }}{% endif %}</h1>
+    <p class="text-muted">Scan report: <a href="{% url 'web:scanreport-detail' scan_report.id %}">{{ scan_report.name }}</a></p>
+
+    <div class="finding-edit-layout mt-3">
+        <div class="finding-edit-main">
+    <div class="card finding-form-card">
+        <div class="card-body">
+            <form method="post" id="finding-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <!-- Basic Information Section -->
+                <div class="finding-form-section">
+                    <div class="finding-form-section-title">
+                        <i class="fas fa-file-alt"></i> Basic Information
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label for="{{ form.title.id_for_label }}" class="finding-form-label">{{ form.title.label }}</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}<div class="invalid-feedback d-block">{{ form.title.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-12">
+                            <label for="{{ form.vulnerability_type.id_for_label }}" class="finding-form-label">
+                                {{ form.vulnerability_type.label }}
+                                <span class="text-danger" aria-hidden="true">*</span>
+                                <i class="fas fa-info-circle text-muted ms-1"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Type a few characters to search the list. This field is required."></i>
+                            </label>
+                            {{ form.vulnerability_type }}
+                            {% if form.vulnerability_type.errors %}
+                                <div class="invalid-feedback d-block">{{ form.vulnerability_type.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-search"></i> Start typing to filter the list (e.g. <code>inj</code>, <code>crypto</code>, <code>xss</code>).
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-4">
+                            <label for="{{ form.severity.id_for_label }}" class="finding-form-label">{{ form.severity.label }}</label>
+                            {{ form.severity }}
+                            {% if form.severity.errors %}<div class="invalid-feedback d-block">{{ form.severity.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.status.id_for_label }}" class="finding-form-label">{{ form.status.label }}</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}<div class="invalid-feedback d-block">{{ form.status.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.assigned_to.id_for_label }}" class="finding-form-label">{{ form.assigned_to.label }}</label>
+                            {{ form.assigned_to }}
+                            {% if form.assigned_to.errors %}<div class="invalid-feedback d-block">{{ form.assigned_to.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <label for="{{ form.pr_link.id_for_label }}" class="finding-form-label">{{ form.pr_link.label }}</label>
+                            {{ form.pr_link }}
+                            {% if form.pr_link.errors %}<div class="invalid-feedback d-block">{{ form.pr_link.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.fix_pr.id_for_label }}" class="finding-form-label">{{ form.fix_pr.label }}</label>
+                            {{ form.fix_pr }}
+                            {% if form.fix_pr.errors %}<div class="invalid-feedback d-block">{{ form.fix_pr.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6 risk-acceptance-url-field"{% if form.status.value != 'Risk Acceptance' %} style="display: none;"{% endif %}>
+                            <label for="{{ form.risk_acceptance_url.id_for_label }}" class="finding-form-label">Risk Acceptance URL</label>
+                            {{ form.risk_acceptance_url }}
+                            {% if form.risk_acceptance_url.errors %}<div class="invalid-feedback d-block">{{ form.risk_acceptance_url.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <!-- --------------------------------------------------------
+                         Source / Confidence
+                         --------------------------------------------------------
+                         Populated automatically by the JSON import flow
+                         (the SAST scanner reports a file path, a
+                         vulnerability class, and a confidence score). The
+                         engineer can override any of these on this form.
+                         -------------------------------------------------------- -->
+                    <div class="row g-3 mt-3">
+                        <div class="col-md-12">
+                            <h6 class="text-muted mb-2">
+                                <i class="fas fa-robot"></i> Source / Confidence
+                                <small class="text-muted">(auto-populated from JSON import)</small>
+                            </h6>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.source_file.id_for_label }}" class="finding-form-label">{{ form.source_file.label }}</label>
+                            {{ form.source_file }}
+                            {% if form.source_file.errors %}<div class="invalid-feedback d-block">{{ form.source_file.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.source_class.id_for_label }}" class="finding-form-label">{{ form.source_class.label }}</label>
+                            {{ form.source_class }}
+                            {% if form.source_class.errors %}<div class="invalid-feedback d-block">{{ form.source_class.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-4">
+                            <label for="{{ form.confidence.id_for_label }}" class="finding-form-label">
+                                {{ form.confidence.label }}
+                                <i class="fas fa-info-circle text-muted ms-1"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Confidence score reported by the SAST scanner (0 = unlikely, 1 = certain). Leave blank for manual findings."></i>
+                            </label>
+                            <div class="input-group">
+                                {{ form.confidence }}
+                                <span class="input-group-text">
+                                    <i class="fas fa-percentage"></i>
+                                </span>
+                            </div>
+                            {% if form.confidence.errors %}<div class="invalid-feedback d-block">{{ form.confidence.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Content Details Section -->
+                <div class="finding-form-section">
+                    <div class="finding-form-section-title">
+                        <i class="fas fa-pencil-alt"></i> Content Details
+                    </div>
+
+                    <!-- Issue Details -->
+                    <div class="mb-4">
+                        <label class="finding-form-label">Issue Details</label>
+                    <div class="rich-text-editor" id="issue-details-editor">
+                        <div class="rich-text-toolbar">
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="bold" title="Bold (Ctrl+B)">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="italic" title="Italic (Ctrl+I)">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="underline" title="Underline (Ctrl+U)">
+                                    <i class="fas fa-underline"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="insertUnorderedList" title="Bullet List">
+                                    <i class="fas fa-list-ul"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertOrderedList" title="Numbered List">
+                                    <i class="fas fa-list-ol"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="createLink" title="Insert Link">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertTable" title="Insert Table" aria-label="Insert table">
+                                    <i class="fas fa-table"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertImage" title="Insert Image">
+                                    <i class="fas fa-image"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="undo" title="Undo (Ctrl+Z)">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="redo" title="Redo (Ctrl+Y)">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="preview" title="Toggle Preview">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="rich-text-content">
+                            {{ form.issue_details }}
+                            <div class="image-upload-spinner" id="issue-details-spinner">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                    <span class="visually-hidden">Uploading...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rich-text-hints">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Paste or drag images directly into the editor. They upload automatically.</span>
+                        </div>
+                    </div>
+                    {% if form.issue_details.errors %}<div class="alert alert-danger mt-2 mb-0">{{ form.issue_details.errors }}</div>{% endif %}
+                </div>
+
+                    <!-- Exploit Scenario -->
+                    <!-- ----------------------------------------------------
+                         Populated automatically by the JSON import flow.
+                         Rendered with the same toolbar as the other rich
+                         text fields so the engineer can annotate, link,
+                         or attach screenshots to the scanner's output.
+                         ---------------------------------------------------- -->
+                    <div class="mb-4">
+                        <label class="finding-form-label">
+                            Exploit Scenario
+                            <i class="fas fa-info-circle text-muted ms-1"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="How the finding could be exploited. Populated automatically by the JSON import; you can edit it."></i>
+                        </label>
+                    <div class="rich-text-editor" id="exploit-scenario-editor">
+                        <div class="rich-text-toolbar">
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="bold" title="Bold (Ctrl+B)">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="italic" title="Italic (Ctrl+I)">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="underline" title="Underline (Ctrl+U)">
+                                    <i class="fas fa-underline"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="insertUnorderedList" title="Bullet List">
+                                    <i class="fas fa-list-ul"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertOrderedList" title="Numbered List">
+                                    <i class="fas fa-list-ol"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="createLink" title="Insert Link">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertTable" title="Insert Table" aria-label="Insert table">
+                                    <i class="fas fa-table"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertImage" title="Insert Image">
+                                    <i class="fas fa-image"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="undo" title="Undo (Ctrl+Z)">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="redo" title="Redo (Ctrl+Y)">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="preview" title="Toggle Preview">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="rich-text-content">
+                            {{ form.exploit_scenario }}
+                            <div class="image-upload-spinner" id="exploit-scenario-spinner">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                    <span class="visually-hidden">Uploading...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rich-text-hints">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Auto-populated from the JSON import. You can edit or extend it freely.</span>
+                        </div>
+                    </div>
+                    {% if form.exploit_scenario.errors %}<div class="alert alert-danger mt-2 mb-0">{{ form.exploit_scenario.errors }}</div>{% endif %}
+                </div>
+
+                    <!-- Suggestion -->
+                    <!-- ----------------------------------------------------
+                         Remediation guidance from the scanner. Same
+                         rich-text toolbar as the other fields.
+                         ---------------------------------------------------- -->
+                    <div class="mb-4">
+                        <label class="finding-form-label">
+                            Suggestion
+                            <i class="fas fa-info-circle text-muted ms-1"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="Remediation guidance. Populated automatically by the JSON import; you can edit it."></i>
+                        </label>
+                    <div class="rich-text-editor" id="suggestion-editor">
+                        <div class="rich-text-toolbar">
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="bold" title="Bold (Ctrl+B)">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="italic" title="Italic (Ctrl+I)">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="underline" title="Underline (Ctrl+U)">
+                                    <i class="fas fa-underline"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="insertUnorderedList" title="Bullet List">
+                                    <i class="fas fa-list-ul"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertOrderedList" title="Numbered List">
+                                    <i class="fas fa-list-ol"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="createLink" title="Insert Link">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertTable" title="Insert Table" aria-label="Insert table">
+                                    <i class="fas fa-table"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertImage" title="Insert Image">
+                                    <i class="fas fa-image"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="undo" title="Undo (Ctrl+Z)">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="redo" title="Redo (Ctrl+Y)">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="preview" title="Toggle Preview">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="rich-text-content">
+                            {{ form.suggestion }}
+                            <div class="image-upload-spinner" id="suggestion-spinner">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                    <span class="visually-hidden">Uploading...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rich-text-hints">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Auto-populated from the JSON import. You can edit or extend it freely.</span>
+                        </div>
+                    </div>
+                    {% if form.suggestion.errors %}<div class="alert alert-danger mt-2 mb-0">{{ form.suggestion.errors }}</div>{% endif %}
+                </div>
+
+                    <!-- Dev Team Justification -->
+                    <div class="mb-4">
+                        <label class="finding-form-label">Dev Team Justification</label>
+                    <div class="rich-text-editor" id="dev-justification-editor">
+                        <div class="rich-text-toolbar">
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="bold" title="Bold (Ctrl+B)">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="italic" title="Italic (Ctrl+I)">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="underline" title="Underline (Ctrl+U)">
+                                    <i class="fas fa-underline"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="insertUnorderedList" title="Bullet List">
+                                    <i class="fas fa-list-ul"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertOrderedList" title="Numbered List">
+                                    <i class="fas fa-list-ol"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="createLink" title="Insert Link">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertTable" title="Insert Table" aria-label="Insert table">
+                                    <i class="fas fa-table"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertImage" title="Insert Image">
+                                    <i class="fas fa-image"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="undo" title="Undo (Ctrl+Z)">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="redo" title="Redo (Ctrl+Y)">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="preview" title="Toggle Preview">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="rich-text-content">
+                            {{ form.dev_team_justification }}
+                            <div class="image-upload-spinner" id="dev-justification-spinner">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                    <span class="visually-hidden">Uploading...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rich-text-hints">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Paste or drag images directly into the editor. They upload automatically.</span>
+                        </div>
+                    </div>
+                    {% if form.dev_team_justification.errors %}<div class="alert alert-danger mt-2 mb-0">{{ form.dev_team_justification.errors }}</div>{% endif %}
+                </div>
+
+                    <!-- AppSec Validation -->
+                    <div class="mb-4">
+                        <label class="finding-form-label">AppSec Validation</label>
+                    <div class="rich-text-editor" id="appsec-validation-editor">
+                        <div class="rich-text-toolbar">
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="bold" title="Bold (Ctrl+B)">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="italic" title="Italic (Ctrl+I)">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="underline" title="Underline (Ctrl+U)">
+                                    <i class="fas fa-underline"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="insertUnorderedList" title="Bullet List">
+                                    <i class="fas fa-list-ul"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertOrderedList" title="Numbered List">
+                                    <i class="fas fa-list-ol"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="createLink" title="Insert Link">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertTable" title="Insert Table" aria-label="Insert table">
+                                    <i class="fas fa-table"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="insertImage" title="Insert Image">
+                                    <i class="fas fa-image"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="undo" title="Undo (Ctrl+Z)">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                                <button type="button" class="btn-format" data-cmd="redo" title="Redo (Ctrl+Y)">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                            </div>
+                            <div class="rich-text-toolbar-divider"></div>
+                            <div class="rich-text-toolbar-group">
+                                <button type="button" class="btn-format" data-cmd="preview" title="Toggle Preview">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="rich-text-content">
+                            {{ form.appsec_validation }}
+                            <div class="image-upload-spinner" id="appsec-validation-spinner">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                    <span class="visually-hidden">Uploading...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rich-text-hints">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Paste or drag images directly into the editor. They upload automatically.</span>
+                        </div>
+                    </div>
+                    {% if form.appsec_validation.errors %}<div class="alert alert-danger mt-2 mb-0">{{ form.appsec_validation.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="finding-form-section" style="border-bottom: none; padding-bottom: 0;">
+                        <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Finding</button>
+                        <a href="{% if form.instance.pk %}{% url 'web:finding-detail' form.instance.pk %}{% else %}{% url 'web:scanreport-detail' scan_report.id %}{% endif %}" class="btn btn-outline-secondary"><i class="fas fa-times"></i> Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+        </div>
+
+{% if form.instance.pk %}
+        <!-- Existing Images sidebar (edit mode only) - placed OUTSIDE the main form to avoid nested <form> tags -->
+        <aside class="finding-edit-sidebar">
+            <div class="card finding-form-card finding-images-sidebar-card">
+                <div class="card-body">
+                    <div class="finding-form-section" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0;">
+                        <div class="finding-form-section-title">
+                            <i class="fas fa-images"></i> Existing Images
+                            {% if images %}<span class="badge bg-secondary ms-2">{{ images|length }}</span>{% endif %}
+                        </div>
+
+                        {% if images %}
+                        <div class="finding-edit-images-grid">
+                            {% for url in images %}
+                            <div class="finding-image-thumb">
+                                <a href="{{ url }}" target="_blank" rel="noopener" class="d-block" style="position: relative;">
+                                    <img src="{{ url }}" alt="finding image" class="img-thumbnail finding-edit-image-thumb">
+                                </a>
+                                <form method="post" action="{% url 'web:finding-image-delete' form.instance.pk %}" class="img-delete-form"
+                                      onsubmit="return confirm('Delete this image? This cannot be undone.');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="image_url" value="{{ url }}">
+                                    <input type="hidden" name="next" value="{% url 'web:finding-update' form.instance.pk %}">
+                                    <button type="submit" class="btn btn-danger img-delete-btn" title="Delete image">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="text-muted mb-0"><i class="fas fa-inbox"></i> No images uploaded for this finding yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </aside>
+{% endif %}
+    </div>
+</div>
+
+{# Toast container for image upload status messages (consumed by image_upload.js) #}
+<div id="ssdlc-toast" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;"></div>
+{% endblock %}
+
+{% block extra_js %}
+{# Tom Select: searchable dropdown for the Vulnerability Type field #}
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+{# Rich text editor with preview mode and image upload support #}
+<script src="{% static 'js/image_upload.js' %}{% static_version 'js/image_upload.js' %}"></script>
+<script src="{% static 'js/rich_text_editor.js' %}{% static_version 'js/rich_text_editor.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize rich text editors with finding UUID for image uploads.
+        // When the Finding has not been saved yet, findingUuid is null and
+        // we fall back to the scan_report_uuid so images can be staged and
+        // attached to the finding on save.
+        const findingUuid = {% if finding_uuid %}"{{ finding_uuid }}"{% else %}null{% endif %};
+        const scanReportUuid = {% if scan_report_uuid %}"{{ scan_report_uuid }}"{% else %}null{% endif %};
+
+        if (window.initializeRichTextEditors) {
+            window.initializeRichTextEditors(findingUuid, scanReportUuid);
+        }
+
+        // Prevent toolbar buttons from submitting the form
+        document.querySelectorAll('.btn-format').forEach(btn => {
+            btn.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                return false;
+            });
+        });
+
+        // ----------------------------------------------------------------
+        // Tom Select — searchable "Vulnerability Type" dropdown.
+        // Power the select with a search box so users can quickly locate
+        // an entry like "XSS", "CSRF", "RCE" or "DoS" without scrolling
+        // through 60+ options.
+        //
+        // The underlying <option> values/labels are the long descriptive
+        // names (e.g. "Cross-Site Scripting (Stored, Reflected, DOM)"),
+        // which is the value we store in the DB and which is rendered to
+        // the user. To keep the search forgiving we attach a small alias
+        // map: for every option, we concatenate the original text with
+        // any common short-hands (xss, csrf, rce, dos, ssrf, xxe, ...)
+        // and the score() function below matches the user's query
+        // (case-insensitive substring) against that combined haystack.
+        // The visible option text is left untouched and the stored value
+        // is never changed, so this is purely a UX fix with no data
+        // migration required.
+        // ----------------------------------------------------------------
+
+        // Aliases keyed by a lowercased token found anywhere in the
+        // option's visible text. Each value is the substring the user
+        // is likely to type and that should match. Only entries that
+        // actually map to a real VULNERABILITY_TYPE_CHOICES option are
+        // listed here, so the map never adds phantom results.
+        const vulnAliasMap = {
+            // --- the four the user explicitly mentioned ---
+            'cross-site scripting (stored, reflected, dom)': 'xss xs-scripting',
+            'denial of service (dos)': 'dos ddos resource exhaustion denial',
+            'remote code execution (rce)': 'rce remote code execution',
+            'cross-site request forgery (csrf)': 'csrf xsrf forgery',
+            'server-side request forgery (ssrf)': 'ssrf request forgery',
+            // --- other common short-hands ---
+            'sql injection': 'sqli sql',
+            'nosql injection': 'nosqli mongo',
+            'command injection': 'cmdi os command',
+            'xml external entity (xxe)': 'xxe xml external entity',
+            'insecure direct object reference (idor)': 'idor',
+            'bola (broken object level authorization)': 'bola object level',
+            'bfla (broken function level authorization)': 'bfla function level',
+            'broken access control (bac)': 'bac access control',
+            'insecure deserialization': 'deserialization object injection',
+            'server-side template injection (ssti)': 'ssti template',
+            'expression language injection': 'el injection',
+            'open redirect': 'redirect unvalidated',
+            'path traversal': 'directory traversal dot dot',
+            'directory traversal': 'path traversal dot dot',
+            'race conditions': 'race toc time-of-check time-of-use',
+            'privilege escalation': 'privesc privilege',
+            'authentication bypass': 'auth bypass',
+            'missing authentication': 'no auth',
+            'missing authorization checks': 'no authz',
+            'weak cryptography': 'crypto weak cipher',
+            'weak random number generation': 'prng weak random',
+            'insecure hashing algorithms (md5, sha1)': 'md5 sha1 hash',
+            'hardcoded credentials': 'hardcoded creds password',
+            'insecure password storage': 'plaintext password',
+            'plaintext storage of secrets': 'plaintext secret',
+            'hardcoded encryption keys': 'hardcoded key',
+            'session fixation': 'session attack',
+            'weak session management': 'session weak',
+            'missing mfa enforcement': 'mfa 2fa',
+            'account enumeration': 'user enum',
+            'information leakage': 'info leak disclosure',
+            'sensitive data exposure': 'data exposure pii',
+            'arbitrary file upload': 'file upload',
+            'unrestricted file download': 'file download',
+            'excessive data exposure': 'over-fetching api',
+            'mass assignment': 'over-posting api',
+            'improper rate limiting': 'rate limit throttling',
+            'detailed error messages': 'verbose error',
+            'stack trace disclosure': 'stacktrace debug',
+            'debug information exposure': 'debug info',
+            'csv/formula injection': 'csv formula',
+            'host header injection': 'host header',
+            'http header injection': 'header injection crlf',
+            'crlf injection': 'crlf',
+            'log injection': 'log forging',
+            'ldap injection': 'ldap',
+            'xpath injection': 'xpath',
+            'xml injection': 'xml',
+            'template injection': 'template',
+            'dns rebinding vulnerabilities': 'dns rebinding',
+            'temporary file vulnerabilities': 'temp file race',
+            'insufficient key management': 'key management',
+            'missing encryption': 'no encryption',
+            'forced browsing': 'forced browsing',
+            'role manipulation': 'role tamper',
+            'others': 'other misc',
+        };
+
+        // Build a fast lookup table: option text (lowercased) -> "text | aliases".
+        const vulnAliasHaystack = {};
+        function getAliasHaystack(text) {
+            const key = (text || '').toLowerCase().trim();
+            if (!key) return '';
+            if (vulnAliasHaystack[key] !== undefined) return vulnAliasHaystack[key];
+            // Direct match: a clause of the option text is the dictionary key.
+            let aliases = '';
+            for (const k in vulnAliasMap) {
+                if (key.indexOf(k) !== -1) {
+                    aliases += ' ' + vulnAliasMap[k];
+                }
+            }
+            vulnAliasHaystack[key] = (key + ' ' + aliases).trim();
+            return vulnAliasHaystack[key];
+        }
+
+        const vulnSelectEl = document.getElementById('{{ form.vulnerability_type.id_for_label }}');
+        if (vulnSelectEl && window.TomSelect) {
+            // Avoid double-initialisation if the user navigates back/forward
+            // (Tom Select stores the instance on the element).
+            if (!vulnSelectEl.tomselect) {
+                new TomSelect(vulnSelectEl, {
+                    create: false,            // never allow free-form input
+                    persist: false,
+                    plugins: ['dropdown_input'],
+                    placeholder: '— Select or search a vulnerability type —',
+                    allowEmptyOption: false,
+                    maxItems: 1,
+                    closeAfterSelect: true,
+                    // Use the option text + any known short-hand aliases as
+                    // the search haystack so users can find entries like
+                    // "XSS", "CSRF", "RCE", "DoS", "SSRF", "XXE" without
+                    // having to type the full label.
+                    // Tom Select's `score` option must be a function that
+                    // RETURNS a scoring function (a factory). The returned
+                    // function receives the search term and a search
+                    // callback that yields each option's text; it must
+                    // invoke `callback(score, convert)` for every option
+                    // it wants to score. Returning a number directly here
+                    // is what produced the "Tom Select 'score' setting
+                    // must be a function that returns a function" error.
+                    score: function(search) {
+                        const q = (search || '').toLowerCase().trim();
+                        return function(item) {
+                            const haystack = getAliasHaystack(item.text);
+                            if (!haystack) return 0;
+                            if (!q) return 1;     // empty query => show all
+                            // Whole-word match first so that short queries
+                            // like "rce" don't spuriously match "enforce"
+                            // /"forced". Fall back to substring otherwise.
+                            try {
+                                const wordRe = new RegExp('\\b' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+                                if (wordRe.test(haystack)) return 1;
+                            } catch (_) { /* fall through */ }
+                            return haystack.indexOf(q) !== -1 ? 1 : 0;
+                        };
+                    },
+                    render: {
+                        no_results: function(data, escape) {
+                            return '<div class="no-results">No vulnerability type matches "' + escape(data.input) + '"</div>';
+                        }
+                    }
+                });
+
+                // Ensure a non-empty selection — browsers will allow an
+                // empty <select> to submit, but we want explicit validation
+                // surfaced before the form posts.
+                vulnSelectEl.addEventListener('invalid', function(e) {
+                    e.preventDefault();
+                    const wrapper = vulnSelectEl.closest('.ts-wrapper');
+                    if (wrapper) {
+                        wrapper.classList.add('is-invalid');
+                    }
+                });
+            }
+        }
+
+        // Client-side guard: if Tom Select failed to load (e.g. CDN
+        // blocked) we still want the native <select> required attribute
+        // to enforce selection.
+        if (vulnSelectEl && !vulnSelectEl.tomselect) {
+            vulnSelectEl.setAttribute('required', 'required');
+        }
+
+        const statusSelect = document.getElementById('{{ form.status.id_for_label }}');
+        const riskAcceptanceField = document.querySelector('.risk-acceptance-url-field');
+        const riskAcceptanceInput = document.getElementById('{{ form.risk_acceptance_url.id_for_label }}');
+        function updateRiskAcceptanceField() {
+            const isRiskAcceptance = statusSelect && statusSelect.value === 'Risk Acceptance';
+            if (riskAcceptanceField) riskAcceptanceField.style.display = isRiskAcceptance ? '' : 'none';
+            if (riskAcceptanceInput) riskAcceptanceInput.required = isRiskAcceptance;
+        }
+        if (statusSelect) {
+            statusSelect.addEventListener('change', updateRiskAcceptanceField);
+            updateRiskAcceptanceField();
+        }
+    });
+</script>
+{% endblock %}
