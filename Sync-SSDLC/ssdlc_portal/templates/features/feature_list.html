@@ -1,0 +1,305 @@
+{% extends "base/base.html" %}
+
+{% block title %}Features - SSDLC Portal{% endblock %}
+
+{% block content %}
+{% load custom_filters %}
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'web:home' %}">Home</a></li>
+            <li class="breadcrumb-item active">Features</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Features <small class="text-muted h5">({{ paginator.count }})</small></h1>
+            <p class="text-muted">Manage features across all projects</p>
+        </div>
+        <a href="{% url 'web:feature-create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Feature
+        </a>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Search by name or ticket url" 
+                           value="{{ search }}">
+                </div>
+                <div class="col-md-2">
+                    <select name="project" class="form-select">
+                        <option value="">All Projects</option>
+                        {% for project in projects %}
+                        <option value="{{ project.id }}" {% if project.id|stringformat:"s" == project %}selected{% endif %}>
+                            {{ project.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        {% for value, label in statuses %}
+                        <option value="{{ value }}" {% if value == status %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="severity" class="form-select">
+                        <option value="">All Severities</option>
+                        {% for value, label in severities %}
+                        <option value="{{ value }}" {% if value == severity %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="complexity" class="form-select">
+                        <option value="">All Complexity</option>
+                        {% for value, label in complexities %}
+                        <option value="{{ value }}" {% if value == complexity %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="release" class="form-select">
+                        <option value="">All Releases</option>
+                        {% for r in releases %}
+                        <option value="{{ r.id }}" {% if r.id|stringformat:"s" == release_filter %}selected{% endif %}>
+                            {% if not project %}{{ r.project.name }} - {% endif %}{{ r.version }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <select name="is_released" class="form-select">
+                        <option value="">Released?</option>
+                        <option value="true" {% if is_released == "true" %}selected{% endif %}>Yes</option>
+                        <option value="false" {% if is_released == "false" %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <select name="is_noc_feature" class="form-select">
+                        <option value="">NOC feature?</option>
+                        <option value="true" {% if is_noc_feature == "true" %}selected{% endif %}>Yes</option>
+                        <option value="false" {% if is_noc_feature == "false" %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-outline-success w-100" data-bs-toggle="modal" data-bs-target="#exportCsvModal">
+                        <i class="fas fa-file-csv"></i> Export
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Export CSV Modal -->
+    <div class="modal fade" id="exportCsvModal" tabindex="-1" aria-labelledby="exportCsvModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exportCsvModalLabel">
+                        <i class="fas fa-file-csv"></i> Export Features to CSV
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted mb-3">Choose what to export. The current filters will be applied to both options.</p>
+                    <div class="d-grid gap-2">
+                        <a id="exportCsvPageLink" href="{% url 'web:feature-export-csv' %}?{% if request.GET.urlencode %}{% current_querystring 'page,scope' %}&{% endif %}scope=page" class="btn btn-outline-primary text-start">
+                            <i class="fas fa-file"></i>
+                            <strong>Export this page</strong>
+                            <br><small class="text-muted ms-4">Only the {{ paginator.per_page|default:20 }} results visible on the current page.</small>
+                        </a>
+                        <a id="exportCsvAllLink" href="{% url 'web:feature-export-csv' %}?{% if request.GET.urlencode %}{% current_querystring 'page,scope' %}&{% endif %}scope=all" class="btn btn-outline-success text-start">
+                            <i class="fas fa-list"></i>
+                            <strong>Export complete list</strong>
+                            <br><small class="text-muted ms-4">All {{ paginator.count }} filtered results, regardless of pagination.</small>
+                        </a>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Table -->
+    {% if features %}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Feature Name</th>
+                        <th>Project</th>
+                        <th>Release</th>
+                        <th>Type</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                        <th>Reviews</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for feature in features %}
+                    <tr>
+                        <td>
+                            <div class="position-relative" style="max-height: 100px; overflow: hidden;"> 
+                                <a href="{% url 'web:feature-detail' feature.id %}" class="stretched-link"></a>
+                                <strong>{{ feature.name }}</strong><br>
+                                <small class="text-muted text-break">{{ feature.description|striptags|truncatewords:10 }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{% url 'web:project-detail' feature.project.id %}">
+                                {{ feature.project.name }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if feature.release %}
+                                <span class="badge bg-light text-dark border">{{ feature.release.version }}</span>
+                            {% else %}
+                                <span class="text-muted small">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge" id="severity-{{ feature.id }}">
+                                {{ feature.get_severity_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge" id="status-{{ feature.id }}">
+                                {{ feature.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ feature.review_count }}</span>
+                        </td>
+                        <td>{{ feature.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                
+                                <a href="{% url 'web:feature-update' feature.id %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'web:feature-delete' feature.id %}" class="btn btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                        
+                    </tr>
+                        
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="{% page_link 1 %}">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="{% page_link page_obj.previous_page_number %}">Previous</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">First</span>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Previous</span>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">{{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{% page_link page_obj.next_page_number %}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="{% page_link page_obj.paginator.num_pages %}">Last</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Next</span>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Last</span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <i class="fas fa-inbox fa-3x"></i>
+        </div>
+        <h3>No Features Found</h3>
+        <p class="text-muted">No features match your search criteria.</p>
+        <a href="{% url 'web:feature-create'  %}" class="btn btn-primary">Create First Feature</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    document.querySelectorAll('[id^="status-"]').forEach(el => {
+        const status = el.textContent.trim().toLowerCase().replace(/ /g, '_');
+        el.className = 'badge ' + getStatusBadge(status);
+    });
+
+    // Style severity badges
+    document.querySelectorAll('[id^="severity-"]').forEach(el => {
+        const severity = el.textContent.trim().toLowerCase();
+        let severityClass = 'badge ';
+        switch(severity) {
+            case 'critical':
+                severityClass += 'bg-danger';
+                break;
+            case 'high':
+                severityClass += 'bg-warning text-dark';
+                break;
+            case 'medium':
+                severityClass += 'bg-info';
+                break;
+            case 'low':
+                severityClass += 'bg-success';
+                break;
+            case 'info':
+                severityClass += 'bg-secondary';
+                break;
+            default:
+                severityClass += 'bg-secondary';
+        }
+        el.className = severityClass;
+    });
+</script>
+{% endblock %}

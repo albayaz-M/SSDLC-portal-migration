@@ -1,0 +1,458 @@
+{% extends "base/base.html" %}
+
+{% block title %}NOC Overview - SSDLC Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 noc-overview">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1"><i class="fas fa-network-wired text-primary me-2" aria-hidden="true"></i>NOC Overview</h1>
+            <div class="noc-report-meta text-muted">
+                <span><strong>Product:</strong> {% if selected_product %}{{ selected_product.name }}{% else %}All products{% endif %}</span>
+                <span><strong>Date:</strong> {{ date_from|date:"d M Y" }} to {{ date_to|date:"d M Y" }}</span>
+                {% if selected_engineer %}<span><strong>Engineer:</strong> {{ selected_engineer.get_full_name|default:selected_engineer.username }}</span>{% endif %}
+            </div>
+        </div>
+        <button class="btn btn-outline-primary no-print" type="button" onclick="window.print()">
+            <i class="fas fa-file-pdf me-2" aria-hidden="true"></i>Export PDF
+        </button>
+    </div>
+
+    <section class="card border-0 shadow-sm mb-4 no-print" aria-label="NOC overview filters">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                {% if request.GET.hide_nav %}
+                <input type="hidden" name="hide_nav" value="true">
+                {% endif %}
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label class="form-label" for="{{ filter_form.product.id_for_label }}">Product</label>
+                    <select class="form-select" name="{{ filter_form.product.html_name }}" id="{{ filter_form.product.id_for_label }}">
+                        <option value="">All products</option>
+                        {% for product in filter_form.product.field.queryset %}
+                        <option value="{{ product.pk }}" {% if filter_form.product.value == product.pk|stringformat:"s" %}selected{% endif %}>{{ product.name }}</option>
+                        {% endfor %}
+                    </select>
+                    {% for error in filter_form.product.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12 col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.period.id_for_label }}">Date range</label>
+                    {{ filter_form.period }}
+                    {% for error in filter_form.period.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12 col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.date_from.id_for_label }}">From</label>
+                    {{ filter_form.date_from }}
+                    {% for error in filter_form.date_from.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12 col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.date_to.id_for_label }}">To</label>
+                    {{ filter_form.date_to }}
+                    {% for error in filter_form.date_to.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12 col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.engineer.id_for_label }}">Engineer</label>
+                    <select class="form-select" name="{{ filter_form.engineer.html_name }}" id="{{ filter_form.engineer.id_for_label }}">
+                        <option value="">All engineers</option>
+                        {% for engineer in filter_form.engineer.field.queryset %}
+                        <option value="{{ engineer.pk }}" {% if filter_form.engineer.value == engineer.pk|stringformat:"s" %}selected{% endif %}>{{ engineer.get_full_name|default:engineer.username }}</option>
+                        {% endfor %}
+                    </select>
+                    {% for error in filter_form.engineer.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12 col-xl-1 d-flex gap-2">
+                    <button class="btn btn-primary flex-grow-1" type="submit">Apply</button>
+                    <a class="btn btn-outline-secondary" href="{% url 'web:noc-overview' %}{% if request.GET.hide_nav %}?hide_nav=true{% endif %}" aria-label="Clear filters" title="Clear filters"><i class="fas fa-rotate-left" aria-hidden="true"></i></a>
+                </div>
+                {% for error in filter_form.non_field_errors %}<div class="col-12"><div class="text-danger small">{{ error }}</div></div>{% endfor %}
+            </form>
+        </div>
+    </section>
+
+    <section aria-label="NOC feature summary">
+        <div class="row g-2 mb-3" id="noc-summary-row">
+            <div class="col-6 col-xl">
+                <div class="card noc-summary-card noc-summary-total h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="noc-summary-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+                        <div><div class="noc-summary-label">Total NOC</div><div class="noc-summary-value">{{ summary.total }}</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl">
+                <div class="card noc-summary-card noc-summary-progress h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="noc-summary-icon"><i class="fas fa-spinner" aria-hidden="true"></i></span>
+                        <div><div class="noc-summary-label">In Progress</div><div class="noc-summary-value">{{ summary.in_progress }}</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl">
+                <div class="card noc-summary-card noc-summary-complete h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="noc-summary-icon"><i class="fas fa-circle-check" aria-hidden="true"></i></span>
+                        <div><div class="noc-summary-label">Complete</div><div class="noc-summary-value">{{ summary.complete }}</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl">
+                <div class="card noc-summary-card noc-summary-review h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="noc-summary-icon"><i class="fas fa-eye" aria-hidden="true"></i></span>
+                        <div><div class="noc-summary-label">Review</div><div class="noc-summary-value">{{ summary.review }}</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl">
+                <div class="card noc-summary-card noc-summary-hold h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="noc-summary-icon"><i class="fas fa-pause" aria-hidden="true"></i></span>
+                        <div><div class="noc-summary-label">Hold</div><div class="noc-summary-value">{{ summary.hold }}</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm" aria-labelledby="noc-feature-list-title">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0" id="noc-feature-list-title">NOC feature list</h2>
+            <span class="text-muted small">{{ summary.total }} feature{{ summary.total|pluralize }}</span>
+        </div>
+        {% if features %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th scope="col">Feature</th><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Created</th></tr>
+                </thead>
+                <tbody>
+                    {% for feature in features %}
+                    <tr>
+                        <td><a href="{% url 'web:feature-detail' feature.pk %}">{{ feature.name }}</a></td>
+                        <td>{{ feature.project.name }}</td>
+                        <td>
+                            <span class="badge border
+                                {% if feature.status == 'in_progress' %}noc-status-in-progress
+                                {% elif feature.status == 'approved' or feature.status == 'released' %}noc-status-complete
+                                {% elif feature.status == 'in_review' %}noc-status-review
+                                {% elif feature.status == 'on hold' %}noc-status-hold
+                                {% else %}noc-status-default{% endif %}">
+                                {{ feature.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ feature.created_at|date:"d M Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="card-body py-5 text-center" role="status">
+            <i class="fas fa-inbox fa-2x text-muted mb-3" aria-hidden="true"></i>
+            <h3 class="h6">No NOC features found</h3>
+            <p class="text-muted mb-0">Try changing the product, date range, or engineer filters.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const period = document.getElementById('id_period');
+        const dateFrom = document.getElementById('id_date_from');
+        const dateTo = document.getElementById('id_date_to');
+
+        function updateDateInputs() {
+            const customRange = period.value === 'custom';
+            dateFrom.disabled = !customRange;
+            dateTo.disabled = !customRange;
+        }
+
+        period.addEventListener('change', updateDateInputs);
+        updateDateInputs();
+    });
+</script>
+
+<style>
+    .noc-report-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 1rem;
+    }
+
+    .noc-report-meta strong {
+        color: var(--ui-ink);
+    }
+
+    .noc-summary-card {
+        --summary-accent: var(--bs-primary-text-emphasis);
+        --summary-tint: var(--bs-primary-bg-subtle);
+        background: var(--ui-surface);
+        border: 1px solid var(--ui-line);
+        border-left: 4px solid var(--summary-accent);
+        box-shadow: var(--ui-shadow);
+    }
+
+    .noc-summary-progress {
+        --summary-accent: var(--bs-info-text-emphasis);
+        --summary-tint: var(--bs-info-bg-subtle);
+    }
+
+    .noc-summary-complete {
+        --summary-accent: var(--bs-success-text-emphasis);
+        --summary-tint: var(--bs-success-bg-subtle);
+    }
+
+    .noc-summary-review {
+        --summary-accent: var(--bs-warning-text-emphasis);
+        --summary-tint: var(--bs-warning-bg-subtle);
+    }
+
+    .noc-summary-hold {
+        --summary-accent: var(--bs-secondary-text-emphasis);
+        --summary-tint: var(--bs-secondary-bg-subtle);
+    }
+
+    .noc-summary-icon {
+        display: inline-flex;
+        flex: 0 0 2.5rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.5rem;
+        background: var(--summary-tint);
+        color: var(--summary-accent);
+        font-size: 1.1rem;
+    }
+
+    .noc-summary-label {
+        color: var(--ui-ink);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.035em;
+        line-height: 1.2;
+        text-transform: uppercase;
+    }
+
+    .noc-summary-value {
+        color: var(--ui-ink);
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-top: 0.2rem;
+    }
+
+    .noc-status-in-progress {
+        color: #fff !important;
+        background-color: #0b5ed7 !important;
+        border-color: #0b5ed7 !important;
+    }
+
+    .noc-status-complete {
+        color: #fff !important;
+        background-color: #146c43 !important;
+        border-color: #146c43 !important;
+    }
+
+    .noc-status-review {
+        color: #212529 !important;
+        background-color: #ffca2c !important;
+        border-color: #e0a800 !important;
+    }
+
+    .noc-status-hold,
+    .noc-status-default {
+        color: #fff !important;
+        background-color: #495057 !important;
+        border-color: #495057 !important;
+    }
+
+    .noc-status-default {
+        color: #334155 !important;
+        background-color: #e2e8f0 !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    .noc-overview .form-select,
+    .noc-overview input[type="date"] {
+        min-height: 2.5rem;
+    }
+
+</style>
+
+<script>
+    (function () {
+        let themeBeforePrint = null;
+        const root = document.documentElement;
+
+        window.addEventListener('beforeprint', function () {
+            themeBeforePrint = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            root.setAttribute('data-theme', 'light');
+            root.setAttribute('data-bs-theme', 'light');
+        });
+
+        window.addEventListener('afterprint', function () {
+            if (themeBeforePrint === null) return;
+            root.setAttribute('data-theme', themeBeforePrint);
+            root.setAttribute('data-bs-theme', themeBeforePrint);
+            themeBeforePrint = null;
+        });
+    })();
+</script>
+
+<style>
+    @page {
+        size: landscape;
+        margin: 12mm;
+    }
+
+    @media print {
+        .no-print,
+        .app-navbar {
+            display: none !important;
+        }
+
+        html,
+        body,
+        .page-wrapper {
+            background: #fff !important;
+            color: #212529 !important;
+        }
+
+        .page-wrapper {
+            padding: 0 !important;
+        }
+
+        .page-wrapper > .container-fluid {
+            max-width: none !important;
+            padding: 0 !important;
+        }
+
+        .noc-overview {
+            --ui-bg: #fff;
+            --ui-surface: #fff;
+            --ui-ink: #212529;
+            --ui-text: #212529;
+            --ui-muted: #495057;
+            --ui-line: #dee2e6;
+            padding: 0 !important;
+            color: #212529 !important;
+            background: #fff !important;
+        }
+
+        #noc-summary-row {
+            display: grid !important;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.5rem !important;
+            margin: 0 0 1rem !important;
+        }
+
+        #noc-summary-row > .col-6 {
+            width: auto !important;
+            padding: 0 !important;
+        }
+
+        .noc-overview .card {
+            color: #212529 !important;
+            background: #fff !important;
+            box-shadow: none !important;
+            border-color: #dee2e6 !important;
+            break-inside: avoid;
+        }
+
+        .noc-overview .card-header {
+            background: #fff !important;
+        }
+
+        .noc-overview a {
+            color: #212529 !important;
+            text-decoration: none;
+        }
+
+        .noc-overview .noc-summary-label,
+        .noc-overview .noc-summary-value,
+        .noc-overview .card-header,
+        .noc-overview .table,
+        .noc-overview .table-light,
+        .noc-overview .table > :not(caption) > * > * {
+            color: #212529 !important;
+        }
+
+        .noc-overview .noc-summary-total {
+            --summary-accent: #1d4ed8;
+            --summary-tint: #dbeafe;
+        }
+
+        .noc-overview .noc-summary-progress {
+            --summary-accent: #0e7490;
+            --summary-tint: #cffafe;
+        }
+
+        .noc-overview .noc-summary-complete {
+            --summary-accent: #15803d;
+            --summary-tint: #dcfce7;
+        }
+
+        .noc-overview .noc-summary-review {
+            --summary-accent: #92400e;
+            --summary-tint: #fef3c7;
+        }
+
+        .noc-overview .noc-summary-hold {
+            --summary-accent: #475569;
+            --summary-tint: #e2e8f0;
+        }
+
+        .noc-overview .table-responsive {
+            overflow: visible !important;
+        }
+
+        .noc-overview .table,
+        .noc-overview .table-light {
+            --bs-table-color: #212529;
+            --bs-table-bg: #fff;
+            --bs-table-border-color: #dee2e6;
+            color: #212529 !important;
+            background: #fff !important;
+        }
+
+        .noc-overview .table-light > :not(caption) > * > * {
+            color: #212529 !important;
+            background: #f1f5f9 !important;
+        }
+
+        .noc-overview .noc-status-in-progress {
+            color: #0e7490 !important;
+            background: #cffafe !important;
+            border-color: #a5f3fc !important;
+        }
+
+        .noc-overview .noc-status-complete {
+            color: #15803d !important;
+            background: #dcfce7 !important;
+            border-color: #bbf7d0 !important;
+        }
+
+        .noc-overview .noc-status-review {
+            color: #92400e !important;
+            background: #fef3c7 !important;
+            border-color: #fde68a !important;
+        }
+
+        .noc-overview .noc-status-hold,
+        .noc-overview .noc-status-default {
+            color: #475569 !important;
+            background: #e2e8f0 !important;
+            border-color: #cbd5e1 !important;
+        }
+
+        .noc-overview thead {
+            display: table-header-group;
+        }
+
+        .noc-overview tr {
+            break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}

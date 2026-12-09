@@ -1,0 +1,44 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Delete Release - SSDLC Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-exclamation-triangle text-danger fa-4x"></i>
+                    </div>
+                    <h2 class="h3 mb-3">Delete Release?</h2>
+                    <p class="text-muted mb-4">
+                        Are you sure you want to delete release <strong>{{ object.version }}</strong> for 
+                        <strong>{{ object.project.name }}</strong>?
+                    </p>
+                    
+                    {% if object.features.count > 0 %}
+                    <div class="alert alert-warning border-0 small text-start mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        This release is linked to <strong>{{ object.features.count }}</strong> features. 
+                        Deleting it will unassign these features from this release, but will not delete the features themselves.
+                    </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-trash-alt me-2"></i> Confirm Delete
+                            </button>
+                            <a href="{% url 'web:release-list' %}" class="btn btn-light">
+                                Cancel & Go Back
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

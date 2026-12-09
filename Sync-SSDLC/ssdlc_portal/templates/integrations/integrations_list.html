@@ -1,0 +1,142 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Integrations · {{ user.get_full_name|default:user.username }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-3">
+        <i class="fas fa-plug fa-2x text-primary me-3"></i>
+        <div>
+            <h2 class="mb-0">Integrations</h2>
+            <small class="text-muted">
+                Register your personal BoldDesk Personal Access Token so ticket
+                updates you trigger are attributed to your account.
+            </small>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-key"></i> <strong>BoldDesk Personal Access Token</strong></span>
+            {% if using_personal_token %}
+                <a href="{% url 'web:integrations-edit' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-pen"></i> Edit
+                </a>
+            {% else %}
+                <a href="{% url 'web:integrations-create' %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Add
+                </a>
+            {% endif %}
+        </div>
+        <div class="card-body p-0">
+            <table class="table mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Field</th>
+                        <th scope="col">Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Status</td>
+                        <td>
+                            {% if using_personal_token %}
+                                <span class="badge bg-success">Personal token active</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">No personal token</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Active domain</td>
+                        <td><code>{{ active_domain }}</code></td>
+                    </tr>
+                    {% if using_personal_token %}
+                    <tr>
+                        <td>Token last updated</td>
+                        <td>
+                            {% if token_set_at %}
+                                {{ token_set_at|date:"Y-m-d H:i" }}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Token</td>
+                        <td><code>••••••••</code> <small class="text-muted">(stored encrypted, never displayed)</small></td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td>Env fallback</td>
+                        <td>
+                            {% if global_api_key_set %}
+                                <span class="badge bg-success">Configured</span>
+                            {% else %}
+                                <span class="badge bg-danger">Missing</span>
+                            {% endif %}
+                            <code class="ms-2">{{ global_domain }}</code>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white d-flex flex-wrap gap-2">
+            <form method="post" action="{% url 'web:integrations-test' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-bolt"></i> Test connection
+                </button>
+            </form>
+
+            {% if using_personal_token %}
+                <form method="post" action="{% url 'web:integrations-delete' %}"
+                      class="m-0"
+                      onsubmit="return confirm('Clear your personal BoldDesk token and revert to the shared env token?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-trash"></i> Delete token
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-header bg-light">
+            <i class="fas fa-circle-question"></i> <strong>How this works</strong>
+        </div>
+        <div class="card-body small">
+            <p>
+                When a <strong>review</strong> (e.g. AppSec / Design phase) starts
+                or is closed, the SSDLC portal posts a short message on the
+                linked BoldDesk ticket. By default the comment is sent with the
+                shared <code>BOLDDESK_API_KEY</code> from the server's
+                <code>.env</code> file.
+            </p>
+            <p class="mb-1"><strong>Once you save a personal token here:</strong></p>
+            <ul class="mb-0">
+                <li>
+                    Ticket updates triggered by <em>you</em>, or by the engineer
+                    assigned to the review, are posted under <em>your</em>
+                    BoldDesk account.
+                </li>
+                <li>
+                    Reviewers who have not registered a personal token still
+                    use the shared env token, so nothing breaks for them.
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

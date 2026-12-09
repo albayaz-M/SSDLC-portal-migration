@@ -1,0 +1,1619 @@
+{
+  "version": "2.4.1",
+  "summary": {
+    "title": "SSDLC Portal — Endpoint DFD",
+    "owner": "SSDLC Team",
+    "description": "Data Flow Diagram for SSDLC Portal endpoints. Architecture derived from F_analysis.md. Covers authentication, projects, features, reviews, teams, and document management flows.",
+    "id": 190768
+  },
+  "detail": {
+    "contributors": [],
+    "diagrams": [
+      {
+        "id": 1,
+        "title": "SSDLC Portal Data Flow Diagram",
+        "diagramType": "DFD",
+        "placeholder": "",
+        "thumbnail": "",
+        "version": "2.4.1",
+        "userStartedDate": "2026-02-19",
+        "cells": [
+          {
+            "id": "3c8a5d9f",
+            "shape": "actor",
+            "connector": "",
+            "position": {
+              "x": 50,
+              "y": 400
+            },
+            "size": {
+              "width": 120,
+              "height": 100
+            },
+            "visible": true,
+            "zIndex": 1,
+            "vertices": [],
+            "children": [],
+            "labels": ["User"],
+            "tools": {
+              "items": [],
+              "name": null
+            },
+            "source": {
+              "cell": "3c8a5d9f",
+              "port": "top"
+            },
+            "target": {
+              "cell": "3c8a5d9f",
+              "port": "top"
+            },
+            "attrs": {
+              "text": {
+                "text": "User"
+              }
+            },
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                { "group": "top", "id": "top" },
+                { "group": "right", "id": "right" },
+                { "group": "bottom", "id": "bottom" },
+                { "group": "left", "id": "left" }
+              ]
+            },
+            "data": {
+              "type": "tm.Actor",
+              "name": "User",
+              "description": "External user interacting with the SSDLC Portal (roles: admin, project_owner, team_lead, reviewer, viewer). Refs: F_analysis.md#authentication",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "url": "",
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "7b2e1c0a",
+            "shape": "trust-boundary-box",
+            "connector": "",
+            "position": {
+              "x": 240,
+              "y": 100
+            },
+            "size": {
+              "width": 1200,
+              "height": 700
+            },
+            "visible": true,
+            "zIndex": 0,
+            "vertices": [],
+            "children": ["4f9a8b3d", "6e1d4c7f", "8a3c5e2b", "1d7f9b4e"],
+            "labels": ["Application Boundary"],
+            "tools": {
+              "items": [],
+              "name": null
+            },
+            "source": {
+              "cell": "7b2e1c0a",
+              "port": "top"
+            },
+            "target": {
+              "cell": "7b2e1c0a",
+              "port": "top"
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#333333",
+                "strokeDasharray": "5 5",
+                "strokeWidth": 2
+              },
+              "text": {
+                "text": "Application Boundary"
+              }
+            },
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                { "group": "top", "id": "top" },
+                { "group": "right", "id": "right" },
+                { "group": "bottom", "id": "bottom" },
+                { "group": "left", "id": "left" }
+              ]
+            },
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Application Boundary",
+              "description": "Internal application components within system trust boundary. Refs: F_analysis.md#system-architecture-overview",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": true,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "url": "",
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "4f9a8b3d",
+            "shape": "process",
+            "connector": "",
+            "position": {
+              "x": 300,
+              "y": 350
+            },
+            "size": {
+              "width": 160,
+              "height": 120
+            },
+            "visible": true,
+            "zIndex": 2,
+            "vertices": [],
+            "children": [],
+            "labels": ["Django Web App"],
+            "tools": {
+              "items": [],
+              "name": null
+            },
+            "source": {
+              "cell": "4f9a8b3d",
+              "port": "top"
+            },
+            "target": {
+              "cell": "4f9a8b3d",
+              "port": "top"
+            },
+            "attrs": {
+              "text": {
+                "text": "Django Web App"
+              }
+            },
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                { "group": "top", "id": "top" },
+                { "group": "right", "id": "right" },
+                { "group": "bottom", "id": "bottom" },
+                { "group": "left", "id": "left" }
+              ]
+            },
+            "data": {
+              "type": "tm.Process",
+              "name": "Django Web App",
+              "description": "Django 5.0 web application handling UI routes, authentication, and HTML template rendering. Endpoints: /login/, /logout/, /projects/, /features/, /reviews/, /documents/, etc. Refs: F_analysis.md#web-ui-routes",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": true,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": true,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "url": "",
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "6e1d4c7f",
+            "shape": "process",
+            "connector": "",
+            "position": {
+              "x": 600,
+              "y": 350
+            },
+            "size": {
+              "width": 160,
+              "height": 120
+            },
+            "visible": true,
+            "zIndex": 2,
+            "vertices": [],
+            "children": [],
+            "labels": ["Django REST API"],
+            "tools": {
+              "items": [],
+              "name": null
+            },
+            "source": {
+              "cell": "6e1d4c7f",
+              "port": "top"
+            },
+            "target": {
+              "cell": "6e1d4c7f",
+              "port": "top"
+            },
+            "attrs": {
+              "text": {
+                "text": "Django REST API"
+              }
+            },
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                { "group": "top", "id": "top" },
+                { "group": "right", "id": "right" },
+                { "group": "bottom", "id": "bottom" },
+                { "group": "left", "id": "left" }
+              ]
+            },
+            "data": {
+              "type": "tm.Process",
+              "name": "Django REST API",
+              "description": "Django REST Framework API handling JSON endpoints. Routes: /api/teams/, /api/projects/, /api/features/, /api/reviews/, /api/users/. Includes authentication, serialization, filtering, pagination. Refs: F_analysis.md#api-endpoints",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "url": "",
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "8a3c5e2b",
+            "shape": "store",
+            "connector": "",
+            "position": {
+              "x": 900,
+              "y": 350
+            },
+            "size": {
+              "width": 180,
+              "height": 120
+            },
+            "visible": true,
+            "zIndex": 2,
+            "vertices": [],
+            "children": [],
+            "labels": ["PostgreSQL Database"],
+            "tools": {
+              "items": [],
+              "name": null
+            },
+            "source": {
+              "cell": "8a3c5e2b",
+              "port": "top"
+            },
+            "target": {
+              "cell": "8a3c5e2b",
+              "port": "top"
+            },
+            "attrs": {
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 2,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 2,
+                "strokeDasharray": null
+              },
+              "text": {
+                "text": "PostgreSQL Database"
+              }
+            },
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                { "group": "top", "id": "top" },
+                { "group": "right", "id": "right" },
+                { "group": "bottom", "id": "bottom" },
+                { "group": "left", "id": "left" }
+              ]
+            },
+            "data": {
+              "type": "tm.Store",
+              "name": "PostgreSQL Database",
+              "description": "PostgreSQL relational database storing Users, UserProfiles, Teams, Projects, Features, Reviews, Documents, AuditLogs, and historical records. Includes indexes for performance. Refs: F_analysis.md#database-schema",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": true,
+              "storesInventory": false,
+              "url": "",
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "1d7f9b4e",
+            "shape": "store",
+            "connector": "",
+            "position": {
+              "x": 1180,
+              "y": 350
+            },
+            "size": {
+              "width": 180,
+              "height": 120
+            },
+            "visible": true,
+            "zIndex": 2,
+            "vertices": [],
+            "children": [],
+            "labels": ["File Storage"],
+            "tools": {
+              "items": [],
+              "name": null
+            },
+            "source": {
+              "cell": "1d7f9b4e",
+              "port": "top"
+            },
+            "target": {
+              "cell": "1d7f9b4e",
+              "port": "top"
+            },
+            "attrs": {
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 2,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 2,
+                "strokeDasharray": null
+              },
+              "text": {
+                "text": "File Storage"
+              }
+            },
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                { "group": "top", "id": "top" },
+                { "group": "right", "id": "right" },
+                { "group": "bottom", "id": "bottom" },
+                { "group": "left", "id": "left" }
+              ]
+            },
+            "data": {
+              "type": "tm.Store",
+              "name": "File Storage",
+              "description": "File system storage for uploaded documents organized by review UUID. Stores threat models, design docs, test reports. Path: media/documents/{review_id}/. Refs: F_analysis.md#document-management-system",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "url": "",
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "f1a2b3c4",
+            "shape": "flow",
+            "connector": "smooth",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 10,
+              "height": 10
+            },
+            "visible": true,
+            "zIndex": 3,
+            "vertices": [
+              { "x": 200, "y": 410 }
+            ],
+            "children": [],
+            "labels": ["HTTP/HTTPS • Login credentials • /login/"],
+            "tools": {
+              "items": [],
+              "name": null
+            },
+            "source": {
+              "cell": "3c8a5d9f",
+              "port": "right"
+            },
+            "target": {
+              "cell": "4f9a8b3d",
+              "port": "left"
+            },
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                { "group": "top", "id": "top" },
+                { "group": "right", "id": "right" },
+                { "group": "bottom", "id": "bottom" },
+                { "group": "left", "id": "left" }
+              ]
+            },
+            "data": {
+              "type": "tm.Flow",
+              "name": "User Login",
+              "description": "User submits login credentials to Django web app. RefKeys: method=POST; path=/login/; params=[username, password]",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "POST",
+              "outOfScope": false,
+              "parameters": "username, password",
+              "privilegeLevel": "",
+              "protocol": "HTTP",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "url": "/login/",
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "a2b3c4d5",
+            "shape": "flow",
+            "connector": "smooth",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 10,
+              "height": 10
+            },
+            "visible": true,
+            "zIndex": 3,
+            "vertices": [],
+            "children": [],
+            "labels": ["HTTP/HTTPS • Project/Feature/Review data • /api/projects/, /api/features/, /api/reviews/"],
+            "tools": {
+              "items": [],
+              "name": null
+            },
+            "source": {
+              "cell": "3c8a5d9f",
+              "port": "right"
+            },
+            "target": {
+              "cell": "6e1d4c7f",
+              "port": "left"
+            },
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                { "group": "top", "id": "top" },
+                { "group": "right", "id": "right" },
+                { "group": "bottom", "id": "bottom" },
+                { "group": "left", "id": "left" }
+              ]
+            },
+            "data": {
+              "type": "tm.Flow",
+              "name": "API Requests",
+              "description": "User sends API requests to REST endpoints. RefKeys: method=GET|POST|PUT|PATCH|DELETE; path=/api/*; params=varies",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "GET",
+              "outOfScope": false,
+              "parameters": "varies by endpoint",
+              "privilegeLevel": "",
+              "protocol": "HTTP",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "url": "/api/",
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "b3c4d5e6",
+            "shape": "flow",
+            "connector": "smooth",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 10,
+              "height": 10
+            },
+            "visible": true,
+            "zIndex": 3,
+            "vertices": [],
+            "children": [],
+            "labels": ["Django ORM • SQL queries"],
+            "tools": {
+              "items": [],
+              "name": null
+            },
+            "source": {
+              "cell": "4f9a8b3d",
+              "port": "right"
+            },
+            "target": {
+              "cell": "8a3c5e2b",
+              "port": "left"
+            },
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                { "group": "top", "id": "top" },
+                { "group": "right", "id": "right" },
+                { "group": "bottom", "id": "bottom" },
+                { "group": "left", "id": "left" }
+              ]
+            },
+            "data": {
+              "type": "tm.Flow",
+              "name": "Web App Database Access",
+              "description": "Django web app queries database via ORM. RefKeys: method=SELECT|INSERT|UPDATE|DELETE; params=varies",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "PostgreSQL",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "url": "",
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "c4d5e6f7",
+            "shape": "flow",
+            "connector": "smooth",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 10,
+              "height": 10
+            },
+            "visible": true,
+            "zIndex": 3,
+            "vertices": [],
+            "children": [],
+            "labels": ["Django ORM • SQL queries"],
+            "tools": {
+              "items": [],
+              "name": null
+            },
+            "source": {
+              "cell": "6e1d4c7f",
+              "port": "right"
+            },
+            "target": {
+              "cell": "8a3c5e2b",
+              "port": "left"
+            },
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                { "group": "top", "id": "top" },
+                { "group": "right", "id": "right" },
+                { "group": "bottom", "id": "bottom" },
+                { "group": "left", "id": "left" }
+              ]
+            },
+            "data": {
+              "type": "tm.Flow",
+              "name": "REST API Database Access",
+              "description": "Django REST API queries database via ORM. RefKeys: method=SELECT|INSERT|UPDATE|DELETE; params=varies",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "PostgreSQL",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "url": "",
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "d5e6f7g8",
+            "shape": "flow",
+            "connector": "smooth",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "size": {
+              "width": 10,
+              "height": 10
+            },
+            "visible": true,
+            "zIndex": 3,
+            "vertices": [],
+            "children": [],
+            "labels": ["File system • Document upload/download"],
+            "tools": {
+              "items": [],
+              "name": null
+            },
+            "source": {
+              "cell": "4f9a8b3d",
+              "port": "right"
+            },
+            "target": {
+              "cell": "1d7f9b4e",
+              "port": "left"
+            },
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#31d0c6",
+                      "strokeWidth": 2,
+                      "fill": "#ffffff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                { "group": "top", "id": "top" },
+                { "group": "right", "id": "right" },
+                { "group": "bottom", "id": "bottom" },
+                { "group": "left", "id": "left" }
+              ]
+            },
+            "data": {
+              "type": "tm.Flow",
+              "name": "Document Management",
+              "description": "Web app manages file uploads and downloads. RefKeys: method=POST|GET; path=/documents/*/upload/|/documents/*/download/",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "POST",
+              "outOfScope": false,
+              "parameters": "file",
+              "privilegeLevel": "",
+              "protocol": "HTTP",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "url": "/documents/",
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          }
+        ]
+      }
+    ],
+    "diagramTop": 1,
+    "reviewer": "",
+    "threatTop": 0
+  }
+}

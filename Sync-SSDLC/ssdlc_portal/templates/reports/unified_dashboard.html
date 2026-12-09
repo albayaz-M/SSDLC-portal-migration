@@ -1,0 +1,155 @@
+{% extends "base/base.html" %}
+
+{% block title %}Unified Dashboard - SSDLC Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Dashboard</h1>
+    </div>
+
+    <!-- Dashboard Tabs -->
+    <ul class="nav nav-tabs mb-4" id="dashboardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'team' %}active{% endif %}" id="team-tab" data-bs-toggle="tab" data-bs-target="#team-dashboard" type="button" role="tab" aria-controls="team-dashboard" aria-selected="{% if active_tab == 'team' %}true{% else %}false{% endif %}">
+                <i class="fas fa-users me-1"></i> Team Dashboard
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'engineers' %}active{% endif %}" id="engineers-tab" data-bs-toggle="tab" data-bs-target="#engineers-dashboard" type="button" role="tab" aria-controls="engineers-dashboard" aria-selected="{% if active_tab == 'engineers' %}true{% else %}false{% endif %}">
+                <i class="fas fa-chart-bar me-1"></i> Engineers Dashboard
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'vulnerability' %}active{% endif %}" id="vulnerability-tab" data-bs-toggle="tab" data-bs-target="#vulnerability-dashboard" type="button" role="tab" aria-controls="vulnerability-dashboard" aria-selected="{% if active_tab == 'vulnerability' %}true{% else %}false{% endif %}">
+                <i class="fas fa-shield-virus me-1"></i> Vulnerability Dashboard
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'overview' %}active{% endif %}" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview-dashboard" type="button" role="tab" aria-controls="overview-dashboard" aria-selected="{% if active_tab == 'overview' %}true{% else %}false{% endif %}">
+                <i class="fas fa-network-wired me-1"></i> Overview
+            </button>
+        </li>
+        <li class="nav-item ms-auto d-flex align-items-center me-2">
+            <div class="input-group input-group-sm" style="width: 250px;">
+                <span class="input-group-text"><i class="fas fa-user-edit"></i></span>
+                <select id="engineerSelect" class="form-select">
+                    {% for eng in engineers_list %}
+                    <option value="{{ eng.id }}" {% if eng.id|stringformat:"s" == engineer_id|stringformat:"s" %}selected{% endif %}>
+                        {{ eng.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-outline-primary" type="button" id="loadEngineerBtn">View</button>
+            </div>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'performance' %}active{% endif %}" id="performance-tab" data-bs-toggle="tab" data-bs-target="#personal-dashboard" type="button" role="tab" aria-controls="personal-dashboard" aria-selected="{% if active_tab == 'performance' %}true{% else %}false{% endif %}">
+                <i class="fas fa-user-circle me-1"></i> Performance
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="dashboardTabsContent">
+        <!-- Team Dashboard Content -->
+        <div class="tab-pane fade {% if active_tab == 'team' %}show active{% endif %}" id="team-dashboard" role="tabpanel" aria-labelledby="team-tab">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <iframe src="{% url 'web:team-dashboard' team_id %}?hide_nav=true" style="width: 100%; border: none; min-height: 80vh;" id="teamIframe"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- Engineers Dashboard Content -->
+        <div class="tab-pane fade {% if active_tab == 'engineers' %}show active{% endif %}" id="engineers-dashboard" role="tabpanel" aria-labelledby="engineers-tab">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <iframe src="{% url 'web:engineers-list' %}?hide_nav=true" style="width: 100%; border: none; min-height: 80vh;" id="engineersIframe"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vulnerability Dashboard Content -->
+        <div class="tab-pane fade {% if active_tab == 'vulnerability' %}show active{% endif %}" id="vulnerability-dashboard" role="tabpanel" aria-labelledby="vulnerability-tab">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <iframe src="{% url 'web:vulnerability-dashboard' %}?hide_nav=true" style="width: 100%; border: none; min-height: 80vh;" id="vulnerabilityIframe"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOC Overview Content -->
+        <div class="tab-pane fade {% if active_tab == 'overview' %}show active{% endif %}" id="overview-dashboard" role="tabpanel" aria-labelledby="overview-tab">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <iframe src="{% url 'web:noc-overview' %}?hide_nav=true" style="width: 100%; border: none; min-height: 80vh;" id="overviewIframe" title="NOC Overview Dashboard"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Dashboard Content -->
+        <div class="tab-pane fade {% if active_tab == 'performance' %}show active{% endif %}" id="personal-dashboard" role="tabpanel" aria-labelledby="performance-tab">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <iframe src="{% url 'web:engineer-detail' engineer_id %}?hide_nav=true" style="width: 100%; border: none; min-height: 80vh;" id="personalIframe"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const loadBtn = document.getElementById('loadEngineerBtn');
+        const engSelect = document.getElementById('engineerSelect');
+        const personalIframe = document.getElementById('personalIframe');
+        const performanceTab = document.getElementById('performance-tab');
+
+        function loadEngineer() {
+            const engineerId = engSelect.value;
+            if (engineerId) {
+                // Construct the URL manually to handle dynamic ID switch
+                const baseUrl = "{% url 'web:engineer-detail' 0 %}".replace('0', engineerId);
+                personalIframe.src = baseUrl + "?hide_nav=true";
+                
+                // Switch to performance tab if not already there
+                const tab = new bootstrap.Tab(performanceTab);
+                tab.show();
+
+                // Update URL parameter without reload for consistency
+                const url = new URL(window.location.href);
+                url.searchParams.set('engineer_id', engineerId);
+                url.searchParams.set('tab', 'performance');
+                window.history.pushState({}, '', url);
+            }
+        }
+
+        if (loadBtn) {
+            loadBtn.addEventListener('click', loadEngineer);
+        }
+
+        if (engSelect) {
+            engSelect.addEventListener('change', loadEngineer);
+        }
+
+        // Handle tab switches
+        var tabEl = document.querySelectorAll('button[data-bs-toggle="tab"]')
+        tabEl.forEach(function(el) {
+            el.addEventListener('shown.bs.tab', function (event) {
+                const url = new URL(window.location.href);
+                const tabName = event.target.id.replace('-tab', '');
+                url.searchParams.set('tab', tabName);
+                window.history.pushState({}, '', url);
+            })
+        })
+    });
+</script>
+
+<style>
+    /* Hide the navbar of the pages inside iframes to avoid duplication */
+    /* This requires the child pages to have a way to hide their nav, or use CSS here if same-origin */
+    #teamIframe, #engineersIframe, #personalIframe {
+        /* We'll handle navbar hiding via a CSS injection or a query param in the views later if needed */
+    }
+</style>
+{% endblock %}

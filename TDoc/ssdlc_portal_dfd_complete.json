@@ -1,0 +1,564 @@
+{
+  "version": "2.4.1",
+  "summary": {
+    "title": "SSDLC Portal — Endpoint DFD",
+    "owner": "SSDLC Team",
+    "description": "Endpoint-level Data Flow Diagram for SSDLC Governance Portal. Architecture extracted from F_analysis.md. Includes 47 unique endpoints (API + Web UI routes) with Django web application and REST API components accessing PostgreSQL database and file storage.",
+    "id": 1000001
+  },
+  "detail": {
+    "contributors": [],
+    "diagrams": [
+      {
+        "id": 1,
+        "title": "SSDLC Portal Endpoint DFD",
+        "diagramType": "DFD",
+        "placeholder": "",
+        "thumbnail": "",
+        "version": "2.4.1",
+        "userStartedDate": "2026-02-19",
+        "cells": [
+          {
+            "id": "061c4f75",
+            "shape": "actor",
+            "position": {"x": 50, "y": 300},
+            "size": {"width": 120, "height": 80},
+            "visible": true,
+            "zIndex": 10,
+            "connector": "smooth",
+            "attrs": {
+              "text": {"text": "User"},
+              "body": {"stroke": "#333333", "strokeWidth": 2, "strokeDasharray": null}
+            },
+            "ports": {
+              "groups": {
+                "top": {"position": "top", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#333333", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "right": {"position": "right", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#333333", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "bottom": {"position": "bottom", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#333333", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "left": {"position": "left", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#333333", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}}
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "children": [],
+            "labels": ["User"],
+            "tools": {"items": [], "name": null},
+            "source": {"cell": "061c4f75", "port": "right"},
+            "target": {"cell": "061c4f75", "port": "right"},
+            "vertices": [],
+            "data": {
+              "type": "actor",
+              "name": "User",
+              "description": "End user accessing SSDLC Portal web interface and API endpoints. Roles include: project_owner, team_lead, reviewer, viewer. Refs: F_analysis.md#User-Roles",
+              "url": "",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "94d602c2",
+            "shape": "actor",
+            "position": {"x": 50, "y": 500},
+            "size": {"width": 120, "height": 80},
+            "visible": true,
+            "zIndex": 10,
+            "connector": "smooth",
+            "attrs": {
+              "text": {"text": "Admin"},
+              "body": {"stroke": "#333333", "strokeWidth": 2, "strokeDasharray": null}
+            },
+            "ports": {
+              "groups": {
+                "top": {"position": "top", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#333333", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "right": {"position": "right", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#333333", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "bottom": {"position": "bottom", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#333333", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "left": {"position": "left", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#333333", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}}
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "children": [],
+            "labels": ["Admin"],
+            "tools": {"items": [], "name": null},
+            "source": {"cell": "94d602c2", "port": "right"},
+            "target": {"cell": "94d602c2", "port": "right"},
+            "vertices": [],
+            "data": {
+              "type": "actor",
+              "name": "Admin",
+              "description": "System Administrator with elevated privileges. Can manage SDLC phases, access Django admin interface, and perform administrative tasks. Refs: F_analysis.md#User-Roles",
+              "url": "",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "admin",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "23e5f065",
+            "shape": "process",
+            "position": {"x": 350, "y": 250},
+            "size": {"width": 160, "height": 160},
+            "visible": true,
+            "zIndex": 5,
+            "connector": "smooth",
+            "attrs": {
+              "text": {"text": "Django Web App"},
+              "body": {"stroke": "#0066cc", "strokeWidth": 2, "strokeDasharray": null}
+            },
+            "ports": {
+              "groups": {
+                "top": {"position": "top", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#0066cc", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "right": {"position": "right", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#0066cc", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "bottom": {"position": "bottom", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#0066cc", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "left": {"position": "left", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#0066cc", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}}
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "children": [],
+            "labels": ["Django Web App"],
+            "tools": {"items": [], "name": null},
+            "source": {"cell": "23e5f065", "port": "right"},
+            "target": {"cell": "23e5f065", "port": "right"},
+            "vertices": [],
+            "data": {
+              "type": "process",
+              "name": "Django Web App",
+              "description": "Django 5.0 web application serving HTML/CSS/JavaScript UI. Handles authentication, session management, and web UI routes. Components: views_ui.py, urls_ui.py, templates/. Endpoints include: /login/, /logout/, /, /projects/*, /features/*, /reviews/*, /documents/*, /matrix/*, /team/*/dashboard/. Refs: F_analysis.md#Web-UI-Routes",
+              "url": "",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": true,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": true,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "42b0641b",
+            "shape": "process",
+            "position": {"x": 350, "y": 480},
+            "size": {"width": 160, "height": 160},
+            "visible": true,
+            "zIndex": 5,
+            "connector": "smooth",
+            "attrs": {
+              "text": {"text": "Django REST API"},
+              "body": {"stroke": "#0066cc", "strokeWidth": 2, "strokeDasharray": null}
+            },
+            "ports": {
+              "groups": {
+                "top": {"position": "top", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#0066cc", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "right": {"position": "right", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#0066cc", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "bottom": {"position": "bottom", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#0066cc", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "left": {"position": "left", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#0066cc", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}}
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "children": [],
+            "labels": ["Django REST API"],
+            "tools": {"items": [], "name": null},
+            "source": {"cell": "42b0641b", "port": "right"},
+            "target": {"cell": "42b0641b", "port": "right"},
+            "vertices": [],
+            "data": {
+              "type": "process",
+              "name": "Django REST API",
+              "description": "Django REST Framework API service providing RESTful endpoints. Handles JSON over HTTP/HTTPS. Components: views.py, serializers.py, urls.py. Endpoints include: /api/teams/*, /api/projects/*, /api/features/*, /api/sdlc-phases/*, /api/reviews/*, /api/users/*, /api/auth/me/. Supports pagination, filtering, search, and ordering. Refs: F_analysis.md#API-Endpoints",
+              "url": "",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "e84ae59d",
+            "shape": "store",
+            "position": {"x": 700, "y": 320},
+            "size": {"width": 180, "height": 100},
+            "visible": true,
+            "zIndex": 5,
+            "connector": "smooth",
+            "attrs": {
+              "text": {"text": "PostgreSQL Database"},
+              "topLine": {"stroke": "#666666", "strokeWidth": 2, "strokeDasharray": null},
+              "bottomLine": {"stroke": "#666666", "strokeWidth": 2, "strokeDasharray": null}
+            },
+            "ports": {
+              "groups": {
+                "top": {"position": "top", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#666666", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "right": {"position": "right", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#666666", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "bottom": {"position": "bottom", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#666666", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "left": {"position": "left", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#666666", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}}
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "children": [],
+            "labels": ["PostgreSQL Database"],
+            "tools": {"items": [], "name": null},
+            "source": {"cell": "e84ae59d", "port": "left"},
+            "target": {"cell": "e84ae59d", "port": "left"},
+            "vertices": [],
+            "data": {
+              "type": "store",
+              "name": "PostgreSQL Database",
+              "description": "PostgreSQL relational database storing 8 core models: User, UserProfile, Team, SDLCPhase, Project, Feature, Review (core entity), Document. Includes historical records via SimpleHistory and AuditLog for compliance. Stores credentials (hashed passwords), project data, review status, and audit trail. Refs: F_analysis.md#Database-Schema",
+              "url": "",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": true,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "f5e16e2b",
+            "shape": "store",
+            "position": {"x": 700, "y": 500},
+            "size": {"width": 180, "height": 100},
+            "visible": true,
+            "zIndex": 5,
+            "connector": "smooth",
+            "attrs": {
+              "text": {"text": "Media Storage"},
+              "topLine": {"stroke": "#666666", "strokeWidth": 2, "strokeDasharray": null},
+              "bottomLine": {"stroke": "#666666", "strokeWidth": 2, "strokeDasharray": null}
+            },
+            "ports": {
+              "groups": {
+                "top": {"position": "top", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#666666", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "right": {"position": "right", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#666666", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "bottom": {"position": "bottom", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#666666", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "left": {"position": "left", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#666666", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}}
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "children": [],
+            "labels": ["Media Storage"],
+            "tools": {"items": [], "name": null},
+            "source": {"cell": "f5e16e2b", "port": "left"},
+            "target": {"cell": "f5e16e2b", "port": "left"},
+            "vertices": [],
+            "data": {
+              "type": "store",
+              "name": "Media Storage",
+              "description": "File system storage for uploaded documents organized by review UUID. Stores threat models, design documents, test reports, and other review artifacts. Path structure: media/documents/{review_id}/filename. Refs: F_analysis.md#Document-Management",
+              "url": "",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "06fe713e",
+            "shape": "trust-boundary-box",
+            "position": {"x": 20, "y": 200},
+            "size": {"width": 200, "height": 450},
+            "visible": true,
+            "zIndex": 1,
+            "connector": "smooth",
+            "attrs": {
+              "body": {"stroke": "#ff6600", "strokeWidth": 2, "strokeDasharray": "5,5"}
+            },
+            "ports": {
+              "groups": {
+                "top": {"position": "top", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#ff6600", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "right": {"position": "right", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#ff6600", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "bottom": {"position": "bottom", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#ff6600", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "left": {"position": "left", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#ff6600", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}}
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "children": ["061c4f75", "94d602c2"],
+            "labels": ["Internet"],
+            "tools": {"items": [], "name": null},
+            "source": {"cell": "06fe713e", "port": "right"},
+            "target": {"cell": "06fe713e", "port": "right"},
+            "vertices": [],
+            "data": {
+              "type": "trustBoundary",
+              "name": "Internet",
+              "description": "External trust boundary representing public Internet zone. Contains external actors (User, Admin) accessing the system.",
+              "url": "",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "isSigned": false,
+              "isTrustBoundary": true,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          },
+          {
+            "id": "133db6b3",
+            "shape": "trust-boundary-box",
+            "position": {"x": 320, "y": 200},
+            "size": {"width": 590, "height": 470},
+            "visible": true,
+            "zIndex": 1,
+            "connector": "smooth",
+            "attrs": {
+              "body": {"stroke": "#009900", "strokeWidth": 2, "strokeDasharray": "5,5"}
+            },
+            "ports": {
+              "groups": {
+                "top": {"position": "top", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#009900", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "right": {"position": "right", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#009900", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "bottom": {"position": "bottom", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#009900", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}},
+                "left": {"position": "left", "attrs": {"circle": {"r": 5, "magnet": true, "stroke": "#009900", "strokeWidth": 1, "fill": "#ffffff", "style": {"visibility": "hidden"}}}}
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "children": ["23e5f065", "42b0641b", "e84ae59d", "f5e16e2b"],
+            "labels": ["Application"],
+            "tools": {"items": [], "name": null},
+            "source": {"cell": "133db6b3", "port": "left"},
+            "target": {"cell": "133db6b3", "port": "left"},
+            "vertices": [],
+            "data": {
+              "type": "trustBoundary",
+              "name": "Application",
+              "description": "Internal application trust boundary. Contains Django web app, REST API, database, and file storage components.",
+              "url": "",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": true,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": []
+            }
+          }
+        ]
+      }
+    ],
+    "diagramTop": 0,
+    "reviewer": "Security Team",
+    "threatTop": 0
+  }
+}

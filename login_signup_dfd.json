@@ -1,0 +1,960 @@
+{
+  "version": "2.4.1",
+  "summary": {
+    "title": "Login and Signup — Endpoint DFD",
+    "owner": "SSDLC Portal Team",
+    "description": "Data Flow Diagram for login and signup authentication flows. Sources: flow.xml (Burp endpoints), F_analysis.md (architecture).",
+    "id": 12345678
+  },
+  "detail": {
+    "contributors": [],
+    "diagrams": [
+      {
+        "id": 1,
+        "title": "Login and Signup DFD",
+        "diagramType": "DFD",
+        "placeholder": "",
+        "thumbnail": "",
+        "version": "2.4.1",
+        "userStartedDate": "2026-02-19",
+        "cells": [
+          {
+            "id": "061c4f75",
+            "shape": "actor",
+            "position": {"x": 50, "y": 200},
+            "size": {"width": 120, "height": 80},
+            "visible": true,
+            "zIndex": 1,
+            "vertices": [],
+            "data": {
+              "type": "tm.Actor",
+              "name": "User",
+              "description": "External user accessing the login/signup functionality. Refs: F_analysis.md#Overview",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "user",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": [],
+              "url": ""
+            },
+            "attrs": {
+              "text": {"text": "User"}
+            },
+            "source": {"cell": "061c4f75", "port": "right"},
+            "target": {"cell": "061c4f75", "port": "right"},
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                }
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "labels": [],
+            "children": [],
+            "tools": {"items": [], "name": null},
+            "connector": "smooth"
+          },
+          {
+            "id": "87341a98",
+            "shape": "process",
+            "position": {"x": 300, "y": 200},
+            "size": {"width": 140, "height": 100},
+            "visible": true,
+            "zIndex": 2,
+            "vertices": [],
+            "data": {
+              "type": "tm.Process",
+              "name": "Login Page",
+              "description": "Frontend login/signup page. Endpoints: GET /login/ (render form), POST /login/ (submit credentials). Refs: F_analysis.md#Login Flow|flow.xml#item[2,3]",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": true,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "public",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": [],
+              "url": "/login/"
+            },
+            "attrs": {
+              "text": {"text": "Login Page"},
+              "body": {"stroke": "#000000", "strokeDasharray": null, "strokeWidth": 2}
+            },
+            "source": {"cell": "87341a98", "port": "right"},
+            "target": {"cell": "87341a98", "port": "right"},
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                }
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "labels": [],
+            "children": [],
+            "tools": {"items": [], "name": null},
+            "connector": "smooth"
+          },
+          {
+            "id": "7b8d0021",
+            "shape": "process",
+            "position": {"x": 550, "y": 200},
+            "size": {"width": 140, "height": 100},
+            "visible": true,
+            "zIndex": 3,
+            "vertices": [],
+            "data": {
+              "type": "tm.Process",
+              "name": "Auth Backend",
+              "description": "Django authentication backend. Validates credentials, creates sessions. Refs: F_analysis.md#Login Flow",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "internal",
+              "protocol": "",
+              "providesAuthentication": true,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": [],
+              "url": ""
+            },
+            "attrs": {
+              "text": {"text": "Auth Backend"},
+              "body": {"stroke": "#000000", "strokeDasharray": null, "strokeWidth": 2}
+            },
+            "source": {"cell": "7b8d0021", "port": "right"},
+            "target": {"cell": "7b8d0021", "port": "right"},
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                }
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "labels": [],
+            "children": [],
+            "tools": {"items": [], "name": null},
+            "connector": "smooth"
+          },
+          {
+            "id": "aab47838",
+            "shape": "store",
+            "position": {"x": 550, "y": 370},
+            "size": {"width": 140, "height": 80},
+            "visible": true,
+            "zIndex": 4,
+            "vertices": [],
+            "data": {
+              "type": "tm.Store",
+              "name": "Database",
+              "description": "Database storing user credentials and session data. Refs: F_analysis.md#Overview",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "internal",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": true,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": [],
+              "url": ""
+            },
+            "attrs": {
+              "text": {"text": "Database"},
+              "topLine": {"stroke": "#000000", "strokeWidth": 2, "strokeDasharray": null},
+              "bottomLine": {"stroke": "#000000", "strokeWidth": 2, "strokeDasharray": null}
+            },
+            "source": {"cell": "aab47838", "port": "top"},
+            "target": {"cell": "aab47838", "port": "top"},
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                }
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "labels": [],
+            "children": [],
+            "tools": {"items": [], "name": null},
+            "connector": "smooth"
+          },
+          {
+            "id": "133db6b3",
+            "shape": "trust-boundary-box",
+            "position": {"x": 250, "y": 150},
+            "size": {"width": 500, "height": 350},
+            "visible": true,
+            "zIndex": 0,
+            "vertices": [],
+            "data": {
+              "type": "tm.Boundary",
+              "name": "Application",
+              "description": "Internal application boundary. Refs: F_analysis.md#Overview",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": true,
+              "isWebApplication": false,
+              "method": "",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": [],
+              "url": ""
+            },
+            "attrs": {
+              "text": {"text": "Application"},
+              "body": {"stroke": "#000000", "strokeDasharray": "5,5", "strokeWidth": 2}
+            },
+            "source": {"cell": "133db6b3", "port": "left"},
+            "target": {"cell": "133db6b3", "port": "left"},
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                }
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "labels": [],
+            "children": ["87341a98", "7b8d0021", "aab47838"],
+            "tools": {"items": [], "name": null},
+            "connector": "smooth"
+          },
+          {
+            "id": "flow-001",
+            "shape": "flow",
+            "position": {"x": 0, "y": 0},
+            "size": {"width": 10, "height": 10},
+            "visible": true,
+            "zIndex": 5,
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Login Request",
+              "description": "User accesses login page. RefKeys: method=GET; path=/login/; params=[next]",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "GET",
+              "outOfScope": false,
+              "parameters": "next",
+              "privilegeLevel": "",
+              "protocol": "HTTPS",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": [],
+              "url": "/login/"
+            },
+            "attrs": {
+              "line": {
+                "stroke": "#000000",
+                "targetMarker": {"name": "classic"},
+                "sourceMarker": {"name": ""},
+                "strokeDasharray": null
+              }
+            },
+            "source": {"cell": "061c4f75", "port": "right"},
+            "target": {"cell": "87341a98", "port": "left"},
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                }
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "labels": ["GET /login/ • HTTPS • params: next"],
+            "children": [],
+            "tools": {"items": [], "name": null},
+            "connector": "smooth"
+          },
+          {
+            "id": "flow-002",
+            "shape": "flow",
+            "position": {"x": 0, "y": 0},
+            "size": {"width": 10, "height": 10},
+            "visible": true,
+            "zIndex": 6,
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Login Submission",
+              "description": "User submits login credentials. RefKeys: method=POST; path=/login/; params=[csrfmiddlewaretoken,username,password]",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "POST",
+              "outOfScope": false,
+              "parameters": "csrfmiddlewaretoken, username, password",
+              "privilegeLevel": "",
+              "protocol": "HTTPS",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": [],
+              "url": "/login/"
+            },
+            "attrs": {
+              "line": {
+                "stroke": "#000000",
+                "targetMarker": {"name": "classic"},
+                "sourceMarker": {"name": ""},
+                "strokeDasharray": null
+              }
+            },
+            "source": {"cell": "87341a98", "port": "right"},
+            "target": {"cell": "7b8d0021", "port": "left"},
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                }
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "labels": ["POST /login/ • HTTPS • params: username, password"],
+            "children": [],
+            "tools": {"items": [], "name": null},
+            "connector": "smooth"
+          },
+          {
+            "id": "flow-003",
+            "shape": "flow",
+            "position": {"x": 0, "y": 0},
+            "size": {"width": 10, "height": 10},
+            "visible": true,
+            "zIndex": 7,
+            "vertices": [],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Validate Credentials",
+              "description": "Backend validates user credentials against database. RefKeys: method=QUERY; path=N/A; params=[]",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "isSigned": false,
+              "isTrustBoundary": false,
+              "isWebApplication": false,
+              "method": "QUERY",
+              "outOfScope": false,
+              "parameters": "",
+              "privilegeLevel": "",
+              "protocol": "Internal",
+              "providesAuthentication": false,
+              "reasonOutOfScope": "",
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              },
+              "threats": [],
+              "url": ""
+            },
+            "attrs": {
+              "line": {
+                "stroke": "#000000",
+                "targetMarker": {"name": "classic"},
+                "sourceMarker": {"name": ""},
+                "strokeDasharray": null
+              }
+            },
+            "source": {"cell": "7b8d0021", "port": "bottom"},
+            "target": {"cell": "aab47838", "port": "top"},
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 6,
+                      "magnet": true,
+                      "stroke": "#000000",
+                      "strokeWidth": 1,
+                      "fill": "#ffffff",
+                      "style": {"visibility": "hidden"}
+                    }
+                  }
+                }
+              },
+              "items": [
+                {"group": "top", "id": "top"},
+                {"group": "right", "id": "right"},
+                {"group": "bottom", "id": "bottom"},
+                {"group": "left", "id": "left"}
+              ]
+            },
+            "labels": ["DB Query • Internal • credentials validation"],
+            "children": [],
+            "tools": {"items": [], "name": null},
+            "connector": "smooth"
+          }
+        ]
+      }
+    ],
+    "diagramTop": 0,
+    "reviewer": "Security Team",
+    "threatTop": 0
+  }
+}

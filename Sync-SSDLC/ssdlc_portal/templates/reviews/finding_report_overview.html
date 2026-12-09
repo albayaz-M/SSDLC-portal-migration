@@ -1,0 +1,276 @@
+{% extends "base/base.html" %}
+
+{% block title %}Finding Reports - {{ review.feature.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'web:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:review-list' %}">Reviews</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:review-detail' review.id %}">{{ review.feature.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Finding Reports</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Finding Reports</h1>
+            <p class="text-muted mb-0">{{ review.feature.name }} · {{ review.sdlc_phase.name }}</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-secondary fs-6">{{ finding_report_count }} total</span>
+            <a class="btn btn-outline-secondary" href="{% url 'web:review-detail' review.id %}">
+                <i class="fas fa-arrow-left me-1" aria-hidden="true"></i> Back to review
+            </a>
+        </div>
+    </div>
+
+    {% if perms.core.change_review %}
+    <section class="card mb-4" aria-labelledby="add-finding-reports-heading">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0" id="add-finding-reports-heading">Add report links</h2>
+            <button class="btn btn-sm btn-primary" type="button" id="toggle-finding-report-form"
+                    aria-expanded="false" aria-controls="finding-report-form">
+                <i class="fas fa-plus me-1" aria-hidden="true"></i> Add links
+            </button>
+        </div>
+        <div class="card-body d-none" id="finding-report-form">
+            <form method="post" action="{% url 'web:finding-report-add' review.id %}">
+                {% csrf_token %}
+                <div id="finding-report-rows">
+                    <div class="row g-3 align-items-end mb-3 finding-report-row">
+                        <div class="col-md-5">
+                            <label class="form-label d-block">Report title
+                                <input class="form-control" type="text" name="title" maxlength="255" required>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label d-block">Report link
+                                <input class="form-control" type="url" name="url" maxlength="2000"
+                                       placeholder="https://..." required>
+                            </label>
+                        </div>
+                        <div class="col-md-1">
+                            <button class="btn btn-outline-danger remove-finding-report" type="button"
+                                    aria-label="Remove report link" disabled>
+                                <i class="fas fa-trash" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-primary" type="button" id="add-finding-report-row">
+                        <i class="fas fa-plus me-1" aria-hidden="true"></i> Add another link
+                    </button>
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-save me-1" aria-hidden="true"></i> Save links
+                    </button>
+                    <button class="btn btn-outline-secondary" type="button" id="cancel-finding-report-form">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="card" aria-labelledby="finding-report-list-heading">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0" id="finding-report-list-heading">Overview</h2>
+            <span class="text-muted small">{{ finding_report_count }} report{{ finding_report_count|pluralize }}</span>
+        </div>
+        {% if finding_reports %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Report title</th>
+                        <th scope="col">Link</th>
+                        <th scope="col">Review status</th>
+                        {% if perms.core.change_review %}<th scope="col">Actions</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in finding_reports %}
+                    <tr>
+                        <td class="fw-semibold">{{ report.title }}</td>
+                        <td>
+                            <a class="text-break" href="{{ report.url }}" target="_blank" rel="noopener noreferrer">
+                                {{ report.url }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if perms.core.change_review %}
+                            <form method="post" action="{% url 'web:finding-report-toggle' report.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="reviewed" value="false">
+                                <label class="form-check d-flex align-items-center gap-2 mb-0">
+                                    <input class="form-check-input finding-report-review-checkbox" type="checkbox"
+                                           name="reviewed" value="true"
+                                           aria-label="Mark {{ report.title }} as reviewed"
+                                           {% if report.is_reviewed %}checked{% endif %}>
+                                    <span class="form-check-label">
+                                        {% if report.is_reviewed %}Reviewed{% else %}Mark reviewed{% endif %}
+                                    </span>
+                                </label>
+                            </form>
+                            {% elif report.is_reviewed %}
+                            <span class="badge bg-success">Reviewed</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Pending</span>
+                            {% endif %}
+                        </td>
+                        {% if perms.core.change_review %}
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-sm btn-outline-primary finding-report-edit-toggle"
+                                        type="button" aria-expanded="false"
+                                        aria-controls="edit-report-{{ report.id }}">
+                                    <i class="fas fa-pen me-1" aria-hidden="true"></i> Edit
+                                </button>
+                                <form class="finding-report-delete-form" method="post"
+                                      action="{% url 'web:finding-report-delete' report.id %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">
+                                        <i class="fas fa-trash me-1" aria-hidden="true"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% if perms.core.change_review %}
+                    <tr class="d-none finding-report-edit-row" id="edit-report-{{ report.id }}">
+                        <td colspan="4">
+                            <form class="row g-3 align-items-end" method="post"
+                                  action="{% url 'web:finding-report-update' report.id %}">
+                                {% csrf_token %}
+                                <div class="col-md-4">
+                                    <label class="form-label d-block">Report title
+                                        <input class="form-control" type="text" name="title" maxlength="255"
+                                               value="{{ report.title }}" required>
+                                    </label>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label d-block">Report link
+                                        <input class="form-control" type="url" name="url" maxlength="2000"
+                                               value="{{ report.url }}" required>
+                                    </label>
+                                </div>
+                                <div class="col-md-2 d-flex gap-2">
+                                    <button class="btn btn-primary" type="submit">Save</button>
+                                    <button class="btn btn-outline-secondary finding-report-edit-cancel"
+                                            type="button" aria-controls="edit-report-{{ report.id }}">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="card-body text-center py-5">
+            <i class="fas fa-file-circle-plus fa-2x text-muted mb-3" aria-hidden="true"></i>
+            <p class="text-muted mb-0">No finding reports added yet.</p>
+            {% if perms.core.change_review %}
+            <p class="small text-muted mb-0">Use “Add links” to add report titles and URLs.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<script>
+    const findingReportForm = document.getElementById('finding-report-form');
+    const toggleFindingReportForm = document.getElementById('toggle-finding-report-form');
+    const findingReportRows = document.getElementById('finding-report-rows');
+    const addFindingReportRow = document.getElementById('add-finding-report-row');
+    const cancelFindingReportForm = document.getElementById('cancel-finding-report-form');
+
+    if (findingReportForm && toggleFindingReportForm && findingReportRows && addFindingReportRow && cancelFindingReportForm) {
+        const updateRemoveButtons = () => {
+            const rows = findingReportRows.querySelectorAll('.finding-report-row');
+            rows.forEach((row) => {
+                row.querySelector('.remove-finding-report').disabled = rows.length === 1;
+            });
+        };
+
+        toggleFindingReportForm.addEventListener('click', () => {
+            const isExpanded = toggleFindingReportForm.getAttribute('aria-expanded') === 'true';
+            toggleFindingReportForm.setAttribute('aria-expanded', String(!isExpanded));
+            findingReportForm.classList.toggle('d-none', isExpanded);
+            if (!isExpanded) {
+                findingReportForm.querySelector('input[name="title"]').focus();
+            }
+        });
+
+        addFindingReportRow.addEventListener('click', () => {
+            const row = findingReportRows.querySelector('.finding-report-row').cloneNode(true);
+            row.querySelectorAll('input').forEach((input) => {
+                input.value = '';
+            });
+            findingReportRows.appendChild(row);
+            updateRemoveButtons();
+            row.querySelector('input[name="title"]').focus();
+        });
+
+        findingReportRows.addEventListener('click', (event) => {
+            const removeButton = event.target.closest('.remove-finding-report');
+            if (removeButton && findingReportRows.querySelectorAll('.finding-report-row').length > 1) {
+                removeButton.closest('.finding-report-row').remove();
+                updateRemoveButtons();
+            }
+        });
+
+        cancelFindingReportForm.addEventListener('click', () => {
+            const initialRow = findingReportRows.querySelector('.finding-report-row').cloneNode(true);
+            initialRow.querySelectorAll('input').forEach((input) => {
+                input.value = '';
+            });
+            findingReportRows.replaceChildren(initialRow);
+            updateRemoveButtons();
+            findingReportForm.classList.add('d-none');
+            toggleFindingReportForm.setAttribute('aria-expanded', 'false');
+            toggleFindingReportForm.focus();
+        });
+    }
+
+    document.querySelectorAll('.finding-report-review-checkbox').forEach((checkbox) => {
+        checkbox.addEventListener('change', () => checkbox.form.submit());
+    });
+
+    document.querySelectorAll('.finding-report-edit-toggle').forEach((button) => {
+        button.addEventListener('click', () => {
+            const editRow = document.getElementById(button.getAttribute('aria-controls'));
+            const willOpen = editRow.classList.contains('d-none');
+            editRow.classList.toggle('d-none', !willOpen);
+            button.setAttribute('aria-expanded', String(willOpen));
+            if (willOpen) {
+                editRow.querySelector('input[name="title"]').focus();
+            }
+        });
+    });
+
+    document.querySelectorAll('.finding-report-edit-cancel').forEach((button) => {
+        button.addEventListener('click', () => {
+            const editRow = document.getElementById(button.getAttribute('aria-controls'));
+            editRow.classList.add('d-none');
+            document.querySelector(`[aria-controls="${editRow.id}"].finding-report-edit-toggle`)
+                .setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    document.querySelectorAll('.finding-report-delete-form').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (!window.confirm('Delete this finding report?')) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>
+{% endblock %}

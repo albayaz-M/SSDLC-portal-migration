@@ -1,0 +1,85 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load static_version %}
+
+{% block title %}Import Findings from JSON - {{ scan_report.name }} - SSDLC Portal{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/scan_reports.css' %}{% static_version 'css/scan_reports.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'web:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:feature-list' %}">Features</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:feature-detail' feature.id %}">{{ feature.name }}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:scanreport-list' feature.id %}">Scan Reports</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'web:scanreport-detail' scan_report.id %}">{{ scan_report.name }}</a></li>
+            <li class="breadcrumb-item active">Import JSON</li>
+        </ol>
+    </nav>
+
+    <h1><i class="fas fa-file-import"></i> Import Findings from JSON</h1>
+    <p class="text-muted">
+        Scan report:
+        <a href="{% url 'web:scanreport-detail' scan_report.id %}">{{ scan_report.name }}</a>
+    </p>
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>How it works:</strong>
+                    Upload a JSON file produced by your SAST scanner. The file
+                    must follow the
+                    <a href="{% static 'docs/findings_schema_example.json' %}"
+                       target="_blank" rel="noopener">findings JSON schema</a>.
+                    <ul class="mb-0 mt-2">
+                        <li>The file must be valid JSON (max 10&nbsp;MB).</li>
+                        <li>Each finding becomes one row in this scan report.</li>
+                        <li>Findings whose <code>(title, description)</code> pair
+                            already exists in this report are skipped
+                            automatically.</li>
+                        <li>Default status is <strong>Open</strong>. The
+                            engineer can change it on the finding detail page
+                            after import.</li>
+                    </ul>
+                </div>
+
+                <div class="mb-3">
+                    <label for="findings_file" class="form-label">
+                        Findings JSON file
+                        <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    <input type="file"
+                           name="findings_file"
+                           id="findings_file"
+                           class="form-control"
+                           accept=".json,application/json,text/json"
+                           required>
+                    <small class="form-text text-muted">
+                        <i class="fas fa-paperclip"></i>
+                        Choose a <code>.json</code> file. The file must be UTF-8
+                        encoded.
+                    </small>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Import Findings
+                    </button>
+                    <a href="{% url 'web:scanreport-detail' scan_report.id %}"
+                       class="btn btn-outline-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

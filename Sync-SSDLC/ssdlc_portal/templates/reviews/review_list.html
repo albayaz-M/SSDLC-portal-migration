@@ -1,0 +1,244 @@
+{% extends "base/base.html" %}
+
+{% block title %}Reviews - SSDLC Portal{% endblock %}
+
+{% block content %}
+{% load custom_filters %}
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'web:home' %}">Home</a></li>
+            <li class="breadcrumb-item active">Reviews</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Reviews <small class="text-muted h5">({{ paginator.count }})</small></h1>
+            <p class="text-muted">Track and manage feature reviews across SSDLC phases</p>
+        </div>
+        <a href="{% url 'web:review-create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Review
+        </a>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-9">
+                    <input type="text" name="search" class="form-control form-control-lg" 
+                           placeholder="Search reviews..." 
+                           value="{{ search }}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-filter"></i> Apply Filters
+                    </button>
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-outline-success btn-lg w-100" data-bs-toggle="modal" data-bs-target="#exportCsvModal">
+                        <i class="fas fa-file-csv"></i> Export CSV
+                    </button>
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        {% for value, label in statuses %}
+                        <option value="{{ value }}" {% if value == status %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="team" class="form-select">
+                        <option value="">All Teams</option>
+                        {% for t in teams %}
+                        <option value="{{ t.id }}" {% if t.id|stringformat:"s" == team %}selected{% endif %}>
+                            {{ t.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="phase" class="form-select">
+                        <option value="">All Phases</option>
+                        {% for p in phases %}
+                        <option value="{{ p.id }}" {% if p.id|stringformat:"s" == phase %}selected{% endif %}>
+                            {{ p.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="assigned_to" class="form-select">
+                        <option value="">All Users</option>
+                        {% for user in users %}
+                        <option value="{{ user.id }}" {% if user.id|stringformat:"s" == assigned_to %}selected{% endif %}>
+                            {{ user.get_full_name|default:user.username }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Export CSV Modal -->
+    <div class="modal fade" id="exportCsvModal" tabindex="-1" aria-labelledby="exportCsvModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exportCsvModalLabel">
+                        <i class="fas fa-file-csv"></i> Export Reviews to CSV
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted mb-3">Choose what to export. The current filters will be applied to both options.</p>
+                    <div class="d-grid gap-2">
+                        <a id="exportCsvPageLink" href="{% url 'web:review-export-csv' %}?{% if request.GET.urlencode %}{% current_querystring 'page,scope' %}&{% endif %}scope=page" class="btn btn-outline-primary text-start">
+                            <i class="fas fa-file"></i>
+                            <strong>Export this page</strong>
+                            <br><small class="text-muted ms-4">Only the {{ paginator.per_page|default:20 }} results visible on the current page.</small>
+                        </a>
+                        <a id="exportCsvAllLink" href="{% url 'web:review-export-csv' %}?{% if request.GET.urlencode %}{% current_querystring 'page,scope' %}&{% endif %}scope=all" class="btn btn-outline-success text-start">
+                            <i class="fas fa-list"></i>
+                            <strong>Export complete list</strong>
+                            <br><small class="text-muted ms-4">All {{ paginator.count }} filtered results, regardless of pagination.</small>
+                        </a>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Table -->
+    {% if reviews %}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Feature</th>
+                        <th>Project</th>
+                        <th>Phase</th>
+                        <th>Team</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for review in reviews %}
+                    <tr>
+                        <td>
+                            <strong>{{ review.feature.name }}</strong>
+                        </td>
+                        <td>
+                            <a href="{% url 'web:project-detail' review.feature.project.id %}">
+                                {{ review.feature.project.name }}
+                            </a>
+                        </td>
+                        <td>{{ review.sdlc_phase.name }}</td>
+                        <td>{{ review.team.name }}</td>
+                        <td>
+                            <span class="badge" id="status-{{ review.id }}">
+                                {{ review.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if review.assigned_to %}
+                                {{ review.assigned_to.get_full_name|default:review.assigned_to.username }}
+                            {% else %}
+                                <span class="text-muted">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ review.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'web:review-detail' review.id %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'web:review-update' review.id %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'web:review-delete' review.id %}" class="btn btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="{% page_link 1 %}">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="{% page_link page_obj.previous_page_number %}">Previous</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">First</span>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Previous</span>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">{{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{% page_link page_obj.next_page_number %}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="{% page_link page_obj.paginator.num_pages %}">Last</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Next</span>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Last</span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <i class="fas fa-inbox fa-3x"></i>
+        </div>
+        <h3>No Reviews Found</h3>
+        <p class="text-muted">No reviews match your search criteria.</p>
+        <a href="{% url 'web:review-create' %}" class="btn btn-primary">Create First Review</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    document.querySelectorAll('[id^="status-"]').forEach(el => {
+        const status = el.textContent.trim().toLowerCase().replace(/ /g, '_');
+        el.className = 'badge ' + getStatusBadge(status);
+    });
+</script>
+{% endblock %}
